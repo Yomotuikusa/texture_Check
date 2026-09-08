@@ -28,7 +28,8 @@ PNG エンコードは Node でも検査できる純粋な実装にしている�
 - `getDocumentSnapshot`: `require('photoshop').app.activeDocument`、`document.layers`、
   `document.channels`、`require('uxp').storage.localFileSystem.getEntryWithUrl()` と
   `Entry.getMetadata()` を使う。保存済み判定は `document.path` の有無で行い、ネイティブの
-  POSIX/Windowsドライブ/UNC パスは各要素を URL エンコードして file URL に変換する。
+  POSIX/Windowsドライブ/UNC パスは各要素を URL エンコードして file URL に変換する
+  （既存の file URL も再エンコードして `#` や `?` をパスとして保持する）。
 - `readGroupPixels`: `imaging.getPixels({ document, layer, targetSize, applyAlpha: false })`。
   戻り値の実際の `components` を保持し、`dispose()` を必ず呼ぶ。
 - `encodePng`: `png.ts` の自前エンコーダ。UXP の JPEG 系エンコード API は使用しない。

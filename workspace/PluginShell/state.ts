@@ -48,7 +48,9 @@ export function withSnapshot(
     textureSet,
     validation: null,
     plan: null,
-    overrides: initialOverrides(),
+    overrides: snapshot === null && textureSet === null
+      ? initialOverrides()
+      : overridesCopy(state.overrides),
     expandedIssueIds: [],
     lastExport: null,
   }

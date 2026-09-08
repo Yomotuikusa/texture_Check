@@ -21,6 +21,12 @@ test('state transitions reset dependent data and preserve input', () => {
   assert.notEqual(next, original)
   assert.equal(next.snapshot, snapshot)
   assert.equal(next.textureSet, textureSet)
+  const preserved = withSnapshot(
+    withOverrides(original, { size: { width: 2, height: 2 }, assetName: 'ExportName' }),
+    snapshot,
+    textureSet,
+  )
+  assert.deepEqual(preserved.overrides, { size: { width: 2, height: 2 }, assetName: 'ExportName' })
   const cleared = withSnapshot(next, null, null)
   assert.notEqual(cleared.overrides, next.overrides)
   assert.equal(cleared.snapshot, null)

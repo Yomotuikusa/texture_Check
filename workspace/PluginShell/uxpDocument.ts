@@ -34,19 +34,30 @@ function groupInfo(layer: any): LayerGroupInfo {
 function nativePathToFileUrl(nativePath: unknown): string | null {
   if (typeof nativePath !== 'string' || nativePath.length === 0) return null
   const normalized = nativePath.replaceAll('\\', '/')
-  if (normalized.startsWith('file:')) return normalized
-  const encodePart = (part: string): string => encodeURIComponent(part)
-  if (normalized.startsWith('//')) {
-    const [host, ...parts] = normalized.slice(2).split('/')
-    return `file://${encodePart(host)}/${parts.map(encodePart).join('/')}`
+  const encodePart = (part: string, decodeFirst: boolean): string => {
+    if (!decodeFirst) return encodeURIComponent(part)
+    try {
+      return encodeURIComponent(decodeURIComponent(part))
+    } catch {
+      return encodeURIComponent(part)
+    }
+  }
+  const fileUrl = normalized.startsWith('file:')
+  const pathValue = fileUrl ? normalized.slice(5) : normalized
+  const urlPath = pathValue.startsWith('//') ? pathValue.slice(2) : pathValue
+  const urlParts = urlPath.split('/')
+  if (fileUrl || normalized.startsWith('//')) {
+    const host = urlParts.shift() ?? ''
+    const parts = urlParts.map((part) => encodePart(part, fileUrl)).join('/')
+    return `file://${encodePart(host, fileUrl)}/${parts}`
   }
   const parts = normalized.split('/')
   if (/^[A-Za-z]:$/.test(parts[0])) {
     const drive = parts.shift()!
-    return `file:///${drive}/${parts.map(encodePart).join('/')}`
+    return `file:///${drive}/${parts.map((part) => encodePart(part, false)).join('/')}`
   }
   const path = normalized.startsWith('/') ? normalized.slice(1) : normalized
-  return `file:///${path.split('/').map(encodePart).join('/')}`
+  return `file:///${path.split('/').map((part) => encodePart(part, false)).join('/')}`
 }
 
 async function modifiedTime(document: any): Promise<number | null> {

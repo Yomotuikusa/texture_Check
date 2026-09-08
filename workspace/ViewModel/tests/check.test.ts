@@ -36,6 +36,9 @@ test('unvalidated and busy documents expose the correct actions', () => {
 })
 
 test('document and texture metadata follow the profile and texture set', () => {
+  const saved = buildCheckView(state({ snapshot: snapshot({ fileName: 'Rock.psd' }) }))
+  assert.equal(saved.documentLine, 'Rock.psd')
+
   const view = buildCheckView(state({
     snapshot: snapshot({ fileName: null, width: 2048, height: 2048 }),
     textureSet: textureSet({
@@ -55,6 +58,14 @@ test('document and texture metadata follow the profile and texture set', () => {
   ])
   assert.equal(view.textureSetRows.some((row) => row.label === 'Opacity'), false)
 
+  const missingRequired = buildCheckView(state({
+    textureSet: textureSet(),
+    profile: profile({ requiredMaps: ['BaseColor'], optionalMaps: [] }),
+  }))
+  assert.deepEqual(missingRequired.textureSetRows, [
+    { label: 'BaseColor', badge: { symbol: '✕', tone: 'error' }, note: '未検出' },
+  ])
+
   const noSet = buildCheckView(state({ textureSet: null }))
   assert.deepEqual(noSet.textureSetRows, [])
   assert.equal(noSet.assetName, 'Rock')
@@ -69,10 +80,14 @@ test('headlines, summary, issues, and safe-fix state use validation values', () 
       { kind: 'renameLayerGroup' as const, label: 'レイヤーを直す', groupId: 1, to: 'BaseColor' },
     ],
   }
+  const secondIssue = {
+    id: 'issue-2', ruleId: 'resolution' as const, severity: 'info' as const,
+    title: '解像度', detail: '詳細2', target: null, blocksExport: false, fixes: [],
+  }
   const view = buildCheckView(state({
     expandedIssueIds: ['issue-1'],
     validation: {
-      issues: [baseIssue], errorCount: 1, warningCount: 2, infoCount: 3, canExport: true,
+      issues: [baseIssue, secondIssue], errorCount: 1, warningCount: 2, infoCount: 3, canExport: true,
     },
   }))
   assert.deepEqual(view.headline, { text: 'NEEDS ATTENTION', tone: 'error' })
@@ -84,6 +99,10 @@ test('headlines, summary, issues, and safe-fix state use validation values', () 
       { label: '名前を直す', destructive: false, issueId: 'issue-1', fixIndex: 0 },
       { label: 'レイヤーを直す', destructive: true, issueId: 'issue-1', fixIndex: 1 },
     ],
+  })
+  assert.deepEqual(view.issues[1], {
+    id: 'issue-2', badge: { symbol: '●', tone: 'info' }, title: '解像度', detail: '詳細2',
+    expanded: false, fixes: [],
   })
   assert.equal(view.fixSafeEnabled, true)
 

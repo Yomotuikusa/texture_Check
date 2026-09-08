@@ -39,6 +39,9 @@ test('count, blocked state, actions, progress, and last export are mapped', () =
   assert.deepEqual(busy.progress, { label: '書き出し中', done: 2, total: 3 })
 
   assert.deepEqual(buildExportView(state()).lastExportLines, [])
+  const successful = buildExportView(state({ lastExport: { ok: 3, failed: 0, files: ['a.png'] } }))
+  assert.deepEqual(successful.lastExportLines, ['3 件を書き出しました', 'a.png'])
+
   const result = buildExportView(state({ lastExport: { ok: 3, failed: 1, files: ['a.png'] } }))
   assert.equal(result.lastExportLines[0], '3 件を書き出しました')
   assert.ok(result.lastExportLines.includes('a.png'))

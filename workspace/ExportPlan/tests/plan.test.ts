@@ -38,6 +38,24 @@ test('buildExportPlan resolves asset name, relative directory, names, and paths'
   assert.equal(root.items[0].relativePath, 'Renamed_BC.png')
 })
 
+test('uses texture set asset name when not overridden and marks missing files as new', () => {
+  const result = buildExportPlan(input({
+    textureSet: textureSet({
+      assetName: 'Texture_Set_Name',
+      resolved: {
+        BaseColor: group('BaseColor', 3),
+        AO: group('AO', 5),
+        Roughness: group('Roughness', 6),
+      },
+    }),
+    existing: [],
+  }))
+
+  assert.equal(result.assetName, 'Texture_Set_Name')
+  assert.equal(result.items[0].fileName, 'Texture_Set_Name_BC.png')
+  assert.equal(result.items[0].status, 'new')
+})
+
 test('buildExportPlan creates map and packed sources with resolved group ids', () => {
   const result = buildExportPlan(input())
   assert.deepEqual(result.items[0].source, { kind: 'map', map: 'BaseColor', groupId: 3 })

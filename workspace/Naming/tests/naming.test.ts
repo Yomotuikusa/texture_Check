@@ -65,7 +65,8 @@ test('suggestAssetName normalizes separators, case, and surplus tokens', () => {
     kind: 'confident', name: 'Rock_Cliff_A_B_C',
   })
   assert.deepEqual(suggestAssetName('rock@cliff#a', assetPattern), {
-    kind: 'confident', name: 'Rockcliffa',
+    kind: 'incomplete', partial: 'Rockcliffa',
+    missingTokens: ['Name', 'Variant'],
   })
   assert.deepEqual(suggestAssetName('__rock__cliff__a__', assetPattern), {
     kind: 'confident', name: 'Rock_Cliff_A',
@@ -89,7 +90,7 @@ test('checkAssetName reports problems in contract order', () => {
   assert.deepEqual(checkAssetName('Rock_Cliff', assetPattern), ['tokenCount'])
   assert.deepEqual(checkAssetName('rock_cliff_a', assetPattern), ['case'])
   assert.deepEqual(checkAssetName('Rock_Cliff_A_v2', assetPattern), [
-    'tokenCount', 'workingSuffix',
+    'case', 'tokenCount', 'workingSuffix',
   ])
   assert.deepEqual(checkAssetName('Rock-Cliff-A', assetPattern), [
     'illegalChar', 'tokenCount',

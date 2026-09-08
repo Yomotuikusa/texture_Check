@@ -1,0 +1,37 @@
+/** Dark, compact styles for the Photoshop-docked panel. */
+export const PANEL_CSS = `
+:host {
+  color: #e8e8e8;
+  background: #252525;
+  font-family: system-ui, sans-serif;
+  font-size: 12px;
+}
+.panel { box-sizing: border-box; padding: 10px; min-width: 260px; }
+.tabs { display: flex; gap: 4px; margin: -2px 0 10px; }
+.tab { flex: 1; border: 0; padding: 7px 4px; color: #aaa; background: #333; cursor: pointer; }
+.tab[data-active="true"] { color: #fff; background: #4a4a4a; }
+.section { margin: 8px 0; padding: 9px; background: #303030; border: 1px solid #424242; }
+.section-title { margin: 0 0 7px; color: #ddd; font-size: 12px; font-weight: 600; }
+.meta, .muted, .note { color: #aaa; }
+.meta { margin: 3px 0; }
+.headline { margin: 8px 0 4px; font-weight: 700; }
+.texture-row, .export-row, .issue { padding: 6px 0; border-bottom: 1px solid #414141; }
+.texture-row:last-child, .export-row:last-child, .issue:last-child { border-bottom: 0; }
+.row-main { display: flex; gap: 7px; align-items: baseline; }
+.badge { min-width: 14px; font-weight: 700; }
+.detail, .note { margin: 4px 0 0 21px; }
+.actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
+button, select { box-sizing: border-box; color: #eee; background: #444; border: 1px solid #666; padding: 5px 7px; }
+button:disabled { color: #777; background: #333; border-color: #444; }
+select { width: 100%; }
+.progress { padding: 7px; background: #3c3c3c; }
+.excluded { color: #e0aa78; }
+.packing-row, .rule-row { display: flex; gap: 7px; padding: 4px 0; }
+.packing-channel { width: 14px; font-weight: 700; }
+.rule-row { align-items: center; }
+.rule-row input { margin: 0 3px 0 0; }
+.tone-pass { color: #75d18a; }
+.tone-warn { color: #e6bd65; }
+.tone-error { color: #f18181; }
+.tone-info { color: #7db9e8; }
+`

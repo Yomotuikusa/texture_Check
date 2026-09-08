@@ -9,6 +9,10 @@ function splitName(name: string): string[] {
   return name === '' ? [] : name.split('_')
 }
 
+function startsWithLowercaseLetter(token: string): boolean {
+  return /^[a-z]/.test(token)
+}
+
 function isWorkingToken(token: string): boolean {
   const normalized = token.toLowerCase()
   return WORKING_TOKEN.test(normalized)
@@ -41,7 +45,7 @@ export function checkAssetName(name: string, pattern: string): AssetNameProblem[
   const expectedCount = templateTokens(pattern).length
 
   if (/[^A-Za-z0-9_]/.test(name)) problems.push('illegalChar')
-  if (tokens.some((token) => /^[a-z]/.test(token))) {
+  if (tokens.some(startsWithLowercaseLetter)) {
     problems.push('case')
   }
   if (tokens.length !== expectedCount) problems.push('tokenCount')

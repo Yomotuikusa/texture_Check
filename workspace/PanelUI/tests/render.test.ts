@@ -1,0 +1,111 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { serializeAction } from '../actions.ts'
+import { renderCheckTab } from '../check.ts'
+import { renderExportTab } from '../export.ts'
+import { renderPanel } from '../shell.ts'
+import { renderSettingsTab } from '../settings.ts'
+import { PANEL_CSS } from '../style.ts'
+import { checkView, exportView, panelView, settingsView } from './fixtures.ts'
+
+const actionText = (action: Parameters<typeof serializeAction>[0]): string =>
+  serializeAction(action).replaceAll('"', '&quot;')
+
+test('renders the CHECK empty state and enabled controls', () => {
+  const empty = renderCheckTab(checkView({ emptyMessage: 'ドキュメントなし' }))
+  assert.match(empty, /ドキュメントなし/)
+  assert.equal((empty.match(/data-action=/g) ?? []).length, 0)
+
+  const html = renderCheckTab(checkView({ validateEnabled: false, fixSafeEnabled: true }))
+  assert.match(html, new RegExp(actionText({ type: 'validate' })))
+  assert.match(html, /class="validate-button"[^>]*disabled/)
+  assert.match(html, new RegExp(actionText({ type: 'fixSafe' })))
+  assert.doesNotMatch(html, /class="fix-safe-button"[^>]*disabled/)
+})
+
+test('renders CHECK rows, tones, escaped issues, details, and fixes', () => {
+  const html = renderCheckTab(checkView({
+    textureSetRows: [
+      { label: 'BaseColor', badge: { symbol: '✓', tone: 'pass' }, note: 'ok' },
+      { label: 'Normal', badge: { symbol: '⚠', tone: 'warn' }, note: 'check' },
+      { label: 'AO', badge: { symbol: '✕', tone: 'error' }, note: 'missing' },
+    ],
+    headline: { text: '注意', tone: 'error' },
+    issues: [{
+      id: 'issue-1', badge: { symbol: '⚠', tone: 'warn' }, title: '<script>alert(1)</script>', detail: '詳細', expanded: true,
+      fixes: [{ label: '修正', destructive: true, issueId: 'issue-1', fixIndex: 4 }],
+    }],
+  }))
+  for (const text of ['BaseColor', 'Normal', 'AO', '✓', '⚠', '✕', '詳細']) assert.match(html, new RegExp(text))
+  assert.match(html, /tone-error/)
+  assert.doesNotMatch(html, /<script>/)
+  assert.match(html, new RegExp(actionText({ type: 'toggleIssue', issueId: 'issue-1' })))
+  assert.match(html, new RegExp(actionText({ type: 'applyFix', issueId: 'issue-1', fixIndex: 4 })))
+  assert.match(html, /data-destructive="true"/)
+
+  const closed = renderCheckTab(checkView({ issues: [{
+    id: 'closed', badge: { symbol: '●', tone: 'info' }, title: 'Closed', detail: 'hidden detail', expanded: false, fixes: [],
+  }] }))
+  assert.doesNotMatch(closed, /hidden detail/)
+})
+
+test('renders EXPORT destination, controls, rows, packing, progress, and history', () => {
+  const html = renderExportTab(exportView({
+    rootChosen: false, exportEnabled: true, previewEnabled: true, destinationLine: 'Exports',
+    items: [
+      { outputKey: 'BaseColor', fileName: 'bc.png', sizeLine: '2 × 2', colorSpaceLine: 'sRGB', statusLabel: '新規', statusTone: 'info', noteLines: ['one'] },
+      { outputKey: 'Packed', fileName: 'packed.png', sizeLine: '2 × 2', colorSpaceLine: 'Linear', statusLabel: '注意', statusTone: 'warn', noteLines: ['two', 'three'] },
+    ],
+    excluded: [{ outputKey: 'AO', reason: 'not found' }],
+    packings: [{ outputKey: 'ORM', rows: [
+      { channel: 'R', description: 'rough' }, { channel: 'G', description: 'green' },
+      { channel: 'B', description: 'blue' }, { channel: 'A', description: 'alpha' },
+    ] }],
+    blockedMessage: 'blocked', progress: { label: 'Exporting', done: 2, total: 4 },
+    lastExportLines: ['done line', 'second line'],
+  }))
+  assert.match(html, new RegExp(actionText({ type: 'chooseExportRoot' })))
+  assert.match(html, new RegExp(actionText({ type: 'previewExport' })))
+  assert.match(html, new RegExp(actionText({ type: 'runExport' })))
+  for (const text of ['Exports', 'bc.png', '2 × 2', '新規', 'packed.png', 'tone-warn', 'two', 'three', 'AO', 'not found', 'rough', 'green', 'blue', 'alpha', '2 / 4', 'done line', 'second line']) assert.match(html, new RegExp(text))
+  assert.match(renderExportTab(exportView({ exportEnabled: false })), /class="export-button"[^>]*disabled/)
+})
+
+test('renders SETTINGS profiles, rules, selected and checked state', () => {
+  const html = renderSettingsTab(settingsView({
+    profileOptions: [
+      { id: 'one', displayName: 'One', selected: false },
+      { id: 'two', displayName: 'Two', selected: true },
+    ],
+    ruleToggles: [
+      ...(['resolution', 'powerOfTwo', 'documentFormat', 'assetNaming', 'layerNaming', 'requiredMaps', 'outputAlpha', 'documentAlphaChannels'] as const).map((ruleId, index) => ({ ruleId, label: `Rule ${index}`, enabled: index === 0 })),
+    ],
+    packingSummaryLines: ['pack one', 'pack two'],
+  }))
+  assert.equal((html.match(/data-action=/g) ?? []).length, 10)
+  for (const id of ['one', 'two']) assert.match(html, new RegExp(actionText({ type: 'selectProfile', profileId: id })))
+  assert.match(html, /value="two" selected/)
+  for (const ruleId of ['resolution', 'powerOfTwo', 'documentFormat', 'assetNaming', 'layerNaming', 'requiredMaps', 'outputAlpha', 'documentAlphaChannels']) {
+    assert.match(html, new RegExp(actionText({ type: 'toggleRule', ruleId: ruleId as never })))
+  }
+  assert.match(html, /type="checkbox" checked/)
+  assert.match(html, /pack one/)
+  assert.match(html, /pack two/)
+})
+
+test('renders only the active panel body while keeping all tab actions', () => {
+  const check = renderPanel(panelView({ activeTab: 'check' }))
+  assert.match(check, /class="check-tab"/)
+  assert.doesNotMatch(check, /class="export-tab"/)
+  for (const tab of ['check', 'export', 'settings'] as const) assert.match(check, new RegExp(actionText({ type: 'selectTab', tab })))
+  assert.match(check, /data-tab="check"[^>]*data-active="true"/)
+  assert.match(renderPanel(panelView({ activeTab: 'export' })), /class="export-tab"/)
+  assert.match(renderPanel(panelView({ activeTab: 'settings' })), /class="settings-tab"/)
+})
+
+test('provides embeddable CSS with all status tones', () => {
+  assert.equal(typeof PANEL_CSS, 'string')
+  assert.ok(PANEL_CSS.length > 0)
+  for (const tone of ['tone-pass', 'tone-warn', 'tone-error', 'tone-info']) assert.match(PANEL_CSS, new RegExp(`\\.${tone}\\b`))
+  assert.doesNotMatch(PANEL_CSS, /<\/style>/i)
+})

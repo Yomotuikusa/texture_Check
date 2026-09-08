@@ -1,0 +1,36 @@
+# PanelUI
+
+## 目的
+
+ViewModel から Photoshop UXP パネル用の HTML 文字列と CSS を作る。DOM、Photoshop API、
+状態変更には依存しない。
+
+## ファイル一覧と役割
+
+- `escape.ts`: HTML テキスト・属性値をエスケープする。
+- `actions.ts`: `data-action` に格納する PanelAction の JSON 直列化と安全な復元を行う。
+- `style.ts`: ダークで縦長のパネル用 CSS を提供する。
+- `check.ts`: CHECK ViewModel の概要、Issue アコーディオン、Fix 操作を描画する。
+- `export.ts`: EXPORT ViewModel の出力項目、Packing、進捗、結果を描画する。
+- `settings.ts`: SETTINGS ViewModel の Profile 選択、ルール、設定概要を描画する。
+- `shell.ts`: 3タブのタブバーと選択中タブの本体を描画する。
+- `index.ts`: PanelUI の公開インターフェイスを再エクスポートする。
+- `tests/*.test.ts`: エスケープ、アクション、HTML、CSS の契約を検証する。
+
+## 公開インターフェイス
+
+`index.ts` から `escapeHtml`、`escapeAttr`、`PanelAction`、`serializeAction`、`parseAction`、
+`PANEL_CSS`、各タブの render 関数、`PanelViewModel`、`renderPanel` を公開する。
+
+## イベント委譲 (010 向け)
+
+各操作要素の `data-action` 属性には `serializeAction` の JSON を属性値として埋め込んでいる。
+010 はパネルのクリックまたは変更イベントを親要素で受け、対象要素の `data-action` を読み、
+HTML 属性のエンティティをブラウザ／UXP に復元させた文字列を `parseAction` に渡して状態更新へ
+ディスパッチする。タブ切替は3つのボタン、Issue 開閉と Fix は各要素、ルール切替は checkbox、
+Profile 切替は option の `data-action` を対象にする。空状態の画面には操作属性を出力しない。
+
+## 他機能との関係
+
+ViewModel/types.ts の3タブ ViewModel と Profile/types.ts の RuleId を読み取り、HTML 文字列だけを
+返す。010 が CSS を `<style>` に、HTML を `innerHTML` に流し込み、イベントを購読する。

@@ -26,7 +26,9 @@ ExportPlan、画素処理は Packing が所有する。
 
 - `getDocumentSnapshot`: `photoshop.app.activeDocument` と document のサイズ、
   mode、bits、channels、top-level `layerSets` を読む。active document が無い場合
-  は `null` にし、保存状態や更新時刻が取得できない場合も null とする。
+  のみ `null` にする。保存状態や更新時刻など取得できないメタデータは、
+  スナップショットを返したうえで対応する nullable フィールドへ `null` を設定する
+  （`fileModifiedMs` は未保存・取得不可なら `null`）。
 - `readGroupPixels`: 対象 `LayerSet` を一時的に合成する Photoshop imaging API
   （または `batchPlay` の選択・合成処理）で targetSize の 8bit pixels を読む。
   座標、非表示状態、カラープロファイル、既存の選択範囲を壊さず、返却寸法を必ず

@@ -28,21 +28,20 @@ export async function listExisting(
   relativeDir: string,
 ): Promise<ExistingFileInfo[]> {
   if (root === null) throw missing()
-  let folder: any
   try {
-    folder = await resolveFolder(root, relativeDir)
+    const folder: any = await resolveFolder(root, relativeDir)
+    const entries = await folder.getEntries()
+    const files: ExistingFileInfo[] = []
+    for (const entry of entries) {
+      if (entry.isFile !== true) continue
+      const metadata = await entry.getMetadata()
+      files.push({ fileName: entry.name, mtimeMs: metadata.dateModified.getTime() })
+    }
+    return files
   } catch (error) {
     if (errorText(error).startsWith('ExportRootExpired:')) throw error
     throw new Error(`ExportRootExpired: ${errorText(error)}`)
   }
-  const entries = await folder.getEntries()
-  const files: ExistingFileInfo[] = []
-  for (const entry of entries) {
-    if (entry.isFile !== true) continue
-    const metadata = await entry.getMetadata()
-    files.push({ fileName: entry.name, mtimeMs: metadata.dateModified.getTime() })
-  }
-  return files
 }
 
 /** Export root 配下へバイナリを書き込む。 */
@@ -53,15 +52,14 @@ export async function writeFile(
 ): Promise<void> {
   if (root === null) throw missing()
   const target = parts(relativePath)
-  let folder: any
   try {
-    folder = await resolveFolder(root, target.directory)
+    const folder: any = await resolveFolder(root, target.directory)
+    const storage = require('uxp').storage
+    const file = await folder.createFile(target.fileName, { overwrite: true })
+    const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)
+    await file.write(buffer, { format: storage.formats.binary })
   } catch (error) {
     if (errorText(error).startsWith('ExportRootExpired:')) throw error
     throw new Error(`ExportRootExpired: ${errorText(error)}`)
   }
-  const storage = require('uxp').storage
-  const file = await folder.createFile(target.fileName, { overwrite: true })
-  const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)
-  await file.write(buffer, { format: storage.formats.binary })
 }

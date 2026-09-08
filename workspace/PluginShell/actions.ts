@@ -169,7 +169,8 @@ async function exportNow(state: AppState, ctx: ActionContext): Promise<AppState>
     } else {
       ctx.notify(`Export failed: ${errorMessage(error)}`)
     }
-    return withBusy(withLastExport(state, {
+    const next = hasPrefix(error, 'ExportRootExpired:') ? withExportRoot(state, null) : state
+    return withBusy(withLastExport(next, {
       ok: 0,
       failed: Math.max(1, plan.items.length),
       files: [],

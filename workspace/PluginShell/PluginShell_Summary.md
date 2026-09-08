@@ -15,7 +15,8 @@ PNG エンコードは Node でも検査できる純粋な実装にしている�
 - `state.ts`: `AppState` の不変な遷移関数。
 - `actions.ts`: `PanelAction` の実行、検証・Fix・Preview・Export の結線。
 - `uxpDocument.ts`: ドキュメント、レイヤー、チャンネル、ピクセルの UXP 読み書き。
-- `uxpFiles.ts`: persistent token ルート配下の列挙とバイナリ書き込み。
+- `uxpFiles.ts`: persistent token ルート配下の列挙とバイナリ書き込み。解決後のファイル操作も
+  token 失効エラーへ正規化する。
 - `uxpStorage.ts`: フォルダ選択、token の保存・復元、相対フォルダ解決。
 - `uxpPort.ts`: 上記 UXP 実装と `PhotoshopPort` の組み立て。
 - `main.ts`: 起動、描画、イベント委譲、ダイアログ、通知購読。
@@ -26,7 +27,8 @@ PNG エンコードは Node でも検査できる純粋な実装にしている�
 
 - `getDocumentSnapshot`: `require('photoshop').app.activeDocument`、`document.layers`、
   `document.channels`、`require('uxp').storage.localFileSystem.getEntryWithUrl()` と
-  `Entry.getMetadata()` を使う。保存済み判定は `document.path` の有無で行う。
+  `Entry.getMetadata()` を使う。保存済み判定は `document.path` の有無で行い、ネイティブの
+  POSIX/Windowsドライブ/UNC パスは各要素を URL エンコードして file URL に変換する。
 - `readGroupPixels`: `imaging.getPixels({ document, layer, targetSize, applyAlpha: false })`。
   戻り値の実際の `components` を保持し、`dispose()` を必ず呼ぶ。
 - `encodePng`: `png.ts` の自前エンコーダ。UXP の JPEG 系エンコード API は使用しない。
@@ -36,6 +38,8 @@ PNG エンコードは Node でも検査できる純粋な実装にしている�
 - `deleteAlphaChannel`: `core.executeAsModal()` 内で対象 `Channel.remove()` を呼ぶ。
 - `flipGreenChannel`: `core.executeAsModal()` 内で `imaging.getPixels()`、緑値の反転、
   `imaging.createImageDataFromBuffer()`、`imaging.putPixels()` を行い、両 ImageData を解放する。
+- 破壊的 Fix の確認ダイアログは `main.ts` でメッセージを `textContent` に設定し、DOM API で
+  ボタンを構築する。通知は `core.showAlert({ message })` を使う。
 
 ファイル系エラーは未選択を `ExportRootMissing:`、token 解決失敗を
 `ExportRootExpired:` で始まる `Error` として返す。失効時は UI から再選択できる。

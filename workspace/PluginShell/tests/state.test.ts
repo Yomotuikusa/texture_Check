@@ -3,8 +3,8 @@ import test from 'node:test'
 import { getBuiltinProfile } from '../../Profile/index.ts'
 import type { AppState } from '../../ViewModel/types.ts'
 import {
-  initialState, withOverrides, withPlan, withProfile, withSnapshot, withTab,
-  withToggledIssue, withToggledRule, withValidation,
+  initialState, withBusy, withExportRoot, withLastExport, withOverrides, withPlan,
+  withProfile, withSnapshot, withTab, withToggledIssue, withToggledRule, withValidation,
 } from '../state.ts'
 
 function state(): AppState {
@@ -21,8 +21,14 @@ test('state transitions reset dependent data and preserve input', () => {
   assert.notEqual(next, original)
   assert.equal(next.snapshot, snapshot)
   assert.equal(next.textureSet, textureSet)
-  assert.notEqual(withSnapshot(next, null, null).overrides, next.overrides)
-  assert.equal(withSnapshot(next, null, null).snapshot, null)
+  const cleared = withSnapshot(next, null, null)
+  assert.notEqual(cleared.overrides, next.overrides)
+  assert.equal(cleared.snapshot, null)
+  assert.equal(cleared.textureSet, null)
+  assert.equal(cleared.validation, null)
+  assert.equal(cleared.plan, null)
+  assert.equal(cleared.lastExport, null)
+  assert.deepEqual(cleared.overrides, { size: null, assetName: null })
   assert.equal(withValidation(next, validation).plan, null)
   assert.equal(withOverrides(next, { size: { width: 2, height: 2 }, assetName: 'x' }).plan, null)
 })
@@ -35,8 +41,34 @@ test('tab, issue, profile, and rule transitions are immutable', () => {
   assert.deepEqual(withToggledIssue(issue, 'a').expandedIssueIds, [])
   const profile = withProfile(original, getBuiltinProfile('Unity_URP')!)
   assert.equal(profile.validation, null)
+  assert.equal(profile.plan, null)
+  assert.deepEqual(profile.overrides, { size: null, assetName: null })
   const toggled = withToggledRule(original, 'powerOfTwo')
   assert.equal(toggled.profile.enabledRules.powerOfTwo, false)
   assert.equal(original.profile.enabledRules.powerOfTwo, true)
   assert.equal(original.activeTab, 'check')
+})
+
+test('all state setters return new state without mutating the input', () => {
+  const original = state()
+  const before = structuredClone(original)
+  const plan = { assetName: 'Doc', rootRelativeDir: 'Textures', items: [], excluded: [], blocked: false }
+  const last = { ok: 1, failed: 0, files: ['Doc.png'] }
+  const results = [
+    withPlan(original, plan),
+    withOverrides(original, { size: { width: 4, height: 4 }, assetName: 'New' }),
+    withTab(original, 'settings'),
+    withToggledIssue(original, 'issue'),
+    withBusy(original, { label: 'Exporting', done: 1, total: 2 }),
+    withExportRoot(original, 'Exports'),
+    withLastExport(original, last),
+    withProfile(original, getBuiltinProfile('Unity_URP')!),
+    withToggledRule(original, 'powerOfTwo'),
+    withValidation(original, { issues: [], errorCount: 0, warningCount: 0, infoCount: 0, canExport: true }),
+  ]
+  for (const result of results) assert.notEqual(result, original)
+  assert.deepEqual(original, before)
+  assert.deepEqual(withBusy(original, null).busy, null)
+  assert.deepEqual(withExportRoot(original, null).exportRootLabel, null)
+  assert.deepEqual(withLastExport(original, null).lastExport, null)
 })

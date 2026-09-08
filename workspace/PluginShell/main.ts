@@ -37,7 +37,18 @@ function notify(message: string): void {
 function confirmDestructive(message: string): Promise<boolean> {
   return new Promise((resolve) => {
     const dialog = panelDocument.createElement('dialog') as HTMLDialogElement
-    dialog.innerHTML = `<form method="dialog"><p>${message}</p><button value="cancel">Cancel</button><button value="ok">OK</button></form>`
+    const form = panelDocument.createElement('form')
+    form.method = 'dialog'
+    const text = panelDocument.createElement('p')
+    text.textContent = message
+    const cancel = panelDocument.createElement('button')
+    cancel.value = 'cancel'
+    cancel.textContent = 'Cancel'
+    const ok = panelDocument.createElement('button')
+    ok.value = 'ok'
+    ok.textContent = 'OK'
+    form.append(text, cancel, ok)
+    dialog.append(form)
     const finish = (): void => {
       resolve(dialog.returnValue === 'ok')
       dialog.remove()

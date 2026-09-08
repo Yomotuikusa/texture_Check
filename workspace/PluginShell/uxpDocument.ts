@@ -35,8 +35,18 @@ function nativePathToFileUrl(nativePath: unknown): string | null {
   if (typeof nativePath !== 'string' || nativePath.length === 0) return null
   const normalized = nativePath.replaceAll('\\', '/')
   if (normalized.startsWith('file:')) return normalized
-  const path = normalized.startsWith('/') ? normalized : `/${normalized}`
-  return `file://${encodeURI(path)}`
+  const encodePart = (part: string): string => encodeURIComponent(part)
+  if (normalized.startsWith('//')) {
+    const [host, ...parts] = normalized.slice(2).split('/')
+    return `file://${encodePart(host)}/${parts.map(encodePart).join('/')}`
+  }
+  const parts = normalized.split('/')
+  if (/^[A-Za-z]:$/.test(parts[0])) {
+    const drive = parts.shift()!
+    return `file:///${drive}/${parts.map(encodePart).join('/')}`
+  }
+  const path = normalized.startsWith('/') ? normalized.slice(1) : normalized
+  return `file:///${path.split('/').map(encodePart).join('/')}`
 }
 
 async function modifiedTime(document: any): Promise<number | null> {

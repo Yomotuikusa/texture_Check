@@ -1,0 +1,5 @@
+export type { Plane, RgbaImage, SourceImage } from './types.ts'
+export { extractPlane, constantPlane } from './extract.ts'
+export { toRgba } from './convert.ts'
+export { packChannels } from './pack.ts'
+export type { PackResult } from './pack.ts'

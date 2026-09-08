@@ -10,7 +10,7 @@
 - `types.ts`: AppState と3タブの ViewModel 公開型を定義する。
 - `badge.ts`: Tone と Severity を表示バッジへ変換する。
 - `format.ts`: 送出先と packing channel の共通表示を整形する。
-- `check.ts`: 検証結果、マップ行、Issue、Fix、活性条件から CHECK を組み立てる。
+- `check.ts`: 検証結果、マップ行、Issue、Fix、活性条件から CHECK を組み立てる。ドキュメント未オープン時は Issue と安全な Fix を表示・活性化しない。
 - `export.ts`: ExportPlan の項目、packing、進捗、直近結果から EXPORT を組み立てる。
 - `settings.ts`: Profile、ルール設定、packing、送出先から SETTINGS を組み立てる。
 - `index.ts`: 公開インターフェイスを再エクスポートする。

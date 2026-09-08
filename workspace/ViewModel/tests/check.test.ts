@@ -4,7 +4,17 @@ import { buildCheckView } from '../check.ts'
 import { group, profile, snapshot, state, textureSet } from './fixtures.ts'
 
 test('empty document disables validation and fixes', () => {
-  const view = buildCheckView(state({ snapshot: null }))
+  const view = buildCheckView(state({
+    snapshot: null,
+    validation: {
+      issues: [{
+        id: 'issue-1', ruleId: 'assetNaming', severity: 'warning', title: '名前', detail: '詳細',
+        target: null, blocksExport: false,
+        fixes: [{ kind: 'exportRename', label: '名前を直す', to: 'Rock' }],
+      }],
+      errorCount: 0, warningCount: 1, infoCount: 0, canExport: true,
+    },
+  }))
   assert.equal(view.emptyMessage, 'ドキュメントが開かれていません')
   assert.deepEqual(view.issues, [])
   assert.equal(view.validateEnabled, false)

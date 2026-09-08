@@ -48,6 +48,7 @@ function textureRows(state: AppState): TextureRowVM[] {
 }
 
 function issueViews(state: AppState): IssueVM[] {
+  if (state.snapshot === null) return []
   return state.validation?.issues.map((issue) => ({
     id: issue.id,
     badge: badgeFor(toneForSeverity(issue.severity)),
@@ -73,6 +74,7 @@ function headline(state: AppState): CheckViewModel['headline'] {
 }
 
 function hasSafeFix(state: AppState): boolean {
+  if (state.snapshot === null) return false
   return state.validation?.issues.some((issue) => issue.fixes.some((fix) => !isDestructive(fix))) ?? false
 }
 

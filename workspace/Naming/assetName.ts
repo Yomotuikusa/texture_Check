@@ -28,12 +28,6 @@ function normalizedTokens(name: string): string[] {
   return source.map(toPascalToken)
 }
 
-function suggestionTokenCount(name: string): number {
-  const source = name.split(/[^A-Za-z0-9]+/).filter(Boolean)
-  const kept = source.filter((token) => !isWorkingToken(token))
-  return (kept.length === 0 ? source : kept).length
-}
-
 function toPascalToken(token: string): string {
   if (/^[0-9]/.test(token) || /[A-Z]/.test(token)) return token
   return token[0].toUpperCase() + token.slice(1)
@@ -47,7 +41,7 @@ export function checkAssetName(name: string, pattern: string): AssetNameProblem[
   const expectedCount = templateTokens(pattern).length
 
   if (/[^A-Za-z0-9_]/.test(name)) problems.push('illegalChar')
-  if (tokens.some((token) => !isWorkingToken(token) && /^[a-z]/.test(token))) {
+  if (tokens.some((token) => /^[a-z]/.test(token))) {
     problems.push('case')
   }
   if (tokens.length !== expectedCount) problems.push('tokenCount')
@@ -60,7 +54,7 @@ export function suggestAssetName(name: string, pattern: string): NameSuggestion 
   const tokens = normalizedTokens(name)
   const tokenNames = templateTokens(pattern)
   const partial = tokens.join('_')
-  const missingCount = tokenNames.length - suggestionTokenCount(name)
+  const missingCount = tokenNames.length - tokens.length
 
   if (missingCount > 0) {
     return {

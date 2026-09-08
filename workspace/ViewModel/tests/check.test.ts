@@ -33,6 +33,19 @@ test('unvalidated and busy documents expose the correct actions', () => {
   const busy = buildCheckView(state({ busy: { label: '検証中', done: 1, total: 2 } }))
   assert.equal(busy.validateEnabled, false)
   assert.equal(busy.fixSafeEnabled, false)
+
+  const busyWithSafeFix = buildCheckView(state({
+    busy: { label: '検証中', done: 1, total: 2 },
+    validation: {
+      issues: [{
+        id: 'issue-1', ruleId: 'assetNaming', severity: 'warning', title: '名前', detail: '詳細',
+        target: null, blocksExport: false,
+        fixes: [{ kind: 'exportRename', label: '名前を直す', to: 'Rock' }],
+      }],
+      errorCount: 0, warningCount: 1, infoCount: 0, canExport: true,
+    },
+  }))
+  assert.equal(busyWithSafeFix.fixSafeEnabled, false)
 })
 
 test('document and texture metadata follow the profile and texture set', () => {
@@ -106,6 +119,13 @@ test('headlines, summary, issues, and safe-fix state use validation values', () 
   })
   assert.equal(view.fixSafeEnabled, true)
 
+  const blockedWithErrors = buildCheckView(state({
+    validation: {
+      issues: [], errorCount: 2, warningCount: 1, infoCount: 0, canExport: false,
+    },
+  }))
+  assert.deepEqual(blockedWithErrors.headline, { text: 'EXPORT BLOCKED', tone: 'error' })
+
   assert.deepEqual(buildCheckView(state({
     validation: { issues: [], errorCount: 0, warningCount: 0, infoCount: 0, canExport: false },
   })).headline, { text: 'EXPORT BLOCKED', tone: 'error' })
@@ -115,4 +135,16 @@ test('headlines, summary, issues, and safe-fix state use validation values', () 
   assert.deepEqual(buildCheckView(state({
     validation: { issues: [], errorCount: 0, warningCount: 0, infoCount: 0, canExport: true },
   })).headline, { text: 'READY TO EXPORT', tone: 'pass' })
+
+  const destructiveOnly = buildCheckView(state({
+    validation: {
+      issues: [{
+        id: 'issue-3', ruleId: 'documentFormat', severity: 'error', title: '形式', detail: '詳細',
+        target: null, blocksExport: true,
+        fixes: [{ kind: 'renameLayerGroup', label: 'レイヤーを直す', groupId: 1, to: 'BaseColor' }],
+      }],
+      errorCount: 1, warningCount: 0, infoCount: 0, canExport: false,
+    },
+  }))
+  assert.equal(destructiveOnly.fixSafeEnabled, false)
 })

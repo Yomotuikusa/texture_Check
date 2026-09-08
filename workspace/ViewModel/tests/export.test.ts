@@ -14,9 +14,13 @@ test('empty export state and destination rules are represented', () => {
   assert.equal(noRoot.destinationLine, '書き出し先ルートが未選択です')
   assert.equal(noRoot.rootChosen, false)
   assert.equal(noRoot.exportEnabled, false)
-  assert.equal(buildExportView(state({ exportRootLabel: '/Game', plan: plan({ rootRelativeDir: 'Textures' }) })).destinationLine, '/Game/Textures')
+  const nested = buildExportView(state({ exportRootLabel: '/Game', plan: plan({ rootRelativeDir: 'Textures' }) }))
+  assert.equal(nested.destinationLine, '/Game/Textures')
+  assert.equal(nested.rootChosen, true)
   assert.equal(buildExportView(state({ exportRootLabel: '/Game', plan: plan({ rootRelativeDir: '' }) })).destinationLine, '/Game')
-  assert.equal(buildExportView(state({ plan: null })).countLine, '0 テクスチャ')
+  const noPlan = buildExportView(state({ plan: null }))
+  assert.deepEqual(noPlan.items, [])
+  assert.equal(noPlan.countLine, '0 テクスチャ')
 })
 
 test('count, blocked state, actions, progress, and last export are mapped', () => {
@@ -24,6 +28,7 @@ test('count, blocked state, actions, progress, and last export are mapped', () =
     items: [item(), item({ outputKey: 'Normal', fileName: 'Rock_N.png' }), item({ outputKey: 'ORM' })],
   }) }))
   assert.equal(ready.countLine, '3 テクスチャ')
+  assert.equal(ready.previewEnabled, true)
   assert.equal(ready.exportEnabled, true)
 
   const blocked = buildExportView(state({ exportRootLabel: '/Game', plan: plan({ blocked: true }) }))

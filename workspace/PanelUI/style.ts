@@ -35,6 +35,19 @@ select { width: 100%; }
 .packing-channel { width: 14px; font-weight: 700; }
 .rule-row { align-items: center; }
 .rule-row input { margin: 0 3px 0 0; }
+.field { display: flex; gap: 7px; align-items: center; padding: 4px 0; }
+.field-label { flex: 0 0 9em; }
+.field-input { flex: 1; min-width: 0; }
+.edit-title { margin: 8px 0; font-size: 14px; }
+.edit-errors { margin: 4px 0; padding-left: 20px; }
+.edit-error { color: #f18181; margin: 2px 0; }
+.edit-output { padding: 4px 0; border-bottom: 1px solid #414141; }
+.edit-output:last-child { border-bottom: 0; }
+.edit-output h3 { margin: 4px 0; font-size: 12px; }
+.edit-alias { display: flex; gap: 7px; align-items: center; padding: 4px 0; }
+.edit-alias-key { min-width: 8em; }
+.edit-channel { padding: 4px 0; border-top: 1px solid #414141; }
+.edit-channel .field { margin-left: 21px; }
 .tone-pass { color: #75d18a; }
 .tone-warn { color: #e6bd65; }
 .tone-error { color: #f18181; }

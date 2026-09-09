@@ -40,11 +40,18 @@ export function exportView(overrides: Partial<ExportViewModel> = {}): ExportView
 export function settingsView(overrides: Partial<SettingsViewModel> = {}): SettingsViewModel {
   return {
     profileOptions: [],
+    currentIsUser: false,
+    editing: false,
+    edit: null,
     ruleToggles: [],
     maxSizeLine: '最大 4096 / 最小 1',
+    allowedSizesLine: '許可: 制限なし',
     powerOfTwoLine: '必須 (近い値)',
+    squareLine: '正方形: 任意',
+    bitDepthLine: 'ビット深度: 8 bit',
     normalFormatLine: 'Normal: DirectX',
     exportFormatLine: '出力形式: PNG',
+    overwriteLine: '既存ファイル: 上書き',
     destinationLine: '書き出し先ルートが未選択です',
     packingSummaryLines: [],
     ...overrides,

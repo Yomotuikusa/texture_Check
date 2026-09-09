@@ -1,4 +1,4 @@
-import type { DocumentSnapshot, LayerGroupInfo } from '../AssetModel/types.ts'
+import type { ColorMode, DocumentSnapshot, LayerGroupInfo } from '../AssetModel/types.ts'
 import type { SourceImage } from '../Packing/types.ts'
 
 declare function require(moduleName: string): any
@@ -100,6 +100,42 @@ async function modal(commandName: string, operation: () => Promise<void>): Promi
   await core.executeAsModal(operation, { commandName })
 }
 
+function enumName(value: unknown, constants: Record<string, unknown> | undefined): string {
+  const entry = constants === undefined
+    ? undefined
+    : Object.entries(constants).find(([, candidate]) => candidate === value)
+  return entry === undefined ? String(value) : entry[0]
+}
+
+/** Photoshop の DocumentMode enum 値を AssetModel のカラーモードへ変換する。 */
+export function mapColorMode(
+  mode: unknown,
+  documentModeConstants: Record<string, unknown> | undefined,
+): ColorMode {
+  const target = enumName(mode, documentModeConstants)
+  const name = target.toLowerCase()
+  const matches: Array<[string, ColorMode]> = [
+    ['rgb', 'RGB'], ['cmyk', 'CMYK'], ['lab', 'Lab'], ['gray', 'Grayscale'],
+    ['indexed', 'Indexed'], ['bitmap', 'Bitmap'], ['duotone', 'Duotone'],
+    ['multi', 'Multichannel'],
+  ]
+  return matches.find(([part]) => name.includes(part))?.[1] ?? (target as ColorMode)
+}
+
+/** Photoshop の BitsPerChannelType enum 値を AssetModel のビット深度へ変換する。 */
+export function mapBitsPerChannel(
+  bits: unknown,
+  bitsPerChannelConstants: Record<string, unknown> | undefined,
+): 8 | 16 | 32 {
+  const numeric = Number(bits)
+  if (numeric === 8 || numeric === 16 || numeric === 32) return numeric
+  const name = enumName(bits, bitsPerChannelConstants).toLowerCase()
+  if (name.includes('sixteen') || name.includes('16')) return 16
+  if (name.includes('thirtytwo') || name.includes('32')) return 32
+  if (name.includes('one')) return 8
+  return 8
+}
+
 /** 開いているドキュメントの、検証に必要な情報を読む。 */
 export async function getDocumentSnapshot(): Promise<DocumentSnapshot | null> {
   const { constants } = require('photoshop')
@@ -118,8 +154,8 @@ export async function getDocumentSnapshot(): Promise<DocumentSnapshot | null> {
     fileModifiedMs: await modifiedTime(document),
     width: Number(document.width),
     height: Number(document.height),
-    bitsPerChannel: Number(document.bitsPerChannel) as DocumentSnapshot['bitsPerChannel'],
-    colorMode: String(document.mode ?? document.colorMode) as DocumentSnapshot['colorMode'],
+    bitsPerChannel: mapBitsPerChannel(document.bitsPerChannel, constants?.BitsPerChannelType),
+    colorMode: mapColorMode(document.mode ?? document.colorMode, constants?.DocumentMode),
     alphaChannelNames: channels.map((channel: any) => String(channel.name)),
     topLevelGroups: topLevelGroups(document, constants).map(groupInfo),
   }

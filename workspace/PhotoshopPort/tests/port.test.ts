@@ -29,7 +29,7 @@ function item(sourceValue: ExportItem['source'], overrides: Partial<ExportItem> 
   return {
     outputKey: 'Output', fileName: 'Output.png', relativePath: 'Textures/Output.png',
     width: 2, height: 2, source: sourceValue, colorSpace: 'linear', embedProfile: false,
-    resizedFrom: null, status: 'new', substituted: [], ...overrides,
+    resizedFrom: null, status: 'new', substituted: [], format: 'png', jpegQuality: 90, ...overrides,
   }
 }
 
@@ -57,8 +57,8 @@ test('FakePhotoshop has safe defaults, records calls, and stores files', async (
   ])
 
   const image = { width: 1, height: 1, data: new Uint8Array([1, 2, 3, 4]) }
-  const first = await fake.encodePng(image, { embedProfile: false })
-  const second = await fake.encodePng(image, { embedProfile: false })
+  const first = await fake.encodeImage(image, { format: 'png', quality: 90, embedProfile: false })
+  const second = await fake.encodeImage(image, { format: 'png', quality: 90, embedProfile: false })
   assert.deepEqual(first, second)
 })
 
@@ -165,7 +165,7 @@ test('runExport writes a map after converting it to RGBA', async () => {
   const result = await runExport(fake, plan([output]))
   assert.deepEqual(result, [{ relativePath: output.relativePath, ok: true }])
   assert.deepEqual(fake.calls.map(({ method }) => method), [
-    'readGroupPixels', 'encodePng', 'writeFile',
+    'readGroupPixels', 'encodeImage', 'writeFile',
   ])
   const encoded = fake.calls[1].args[0] as { width: number; height: number; data: Uint8Array }
   assert.deepEqual(encoded.data, new Uint8Array([
@@ -180,8 +180,9 @@ test('runExport passes color-space profile embedding to PNG encoding', async () 
     item({ kind: 'map', map: 'BaseColor', groupId: 3 }, { colorSpace: 'sRGB', embedProfile: true }),
     item({ kind: 'map', map: 'Normal', groupId: 3 }, { relativePath: 'Normal.png' }),
   ]))
-  assert.deepEqual(fake.calls.filter(({ method }) => method === 'encodePng').map((call) => call.args[1]), [
-    { embedProfile: true }, { embedProfile: false },
+  assert.deepEqual(fake.calls.filter(({ method }) => method === 'encodeImage').map((call) => call.args[1]), [
+    { format: 'png', quality: 90, embedProfile: true },
+    { format: 'png', quality: 90, embedProfile: false },
   ])
 })
 
@@ -195,7 +196,7 @@ test('runExport reads packed map groups once and delegates inversion to packChan
   assert.equal(result[0].ok, true)
   assert.deepEqual(fake.calls.filter(({ method }) => method === 'readGroupPixels')
     .map((call) => call.args[0]), [5, 6])
-  const encoded = fake.calls.find(({ method }) => method === 'encodePng')!.args[0] as { data: Uint8Array }
+  const encoded = fake.calls.find(({ method }) => method === 'encodeImage')!.args[0] as { data: Uint8Array }
   assert.deepEqual([...encoded.data.slice(0, 8)], [54, 73, 0, 255, 182, 73, 0, 255])
 })
 

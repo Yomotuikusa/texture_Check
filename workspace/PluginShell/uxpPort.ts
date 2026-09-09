@@ -1,5 +1,5 @@
 import type { PhotoshopPort } from '../PhotoshopPort/index.ts'
-import { encodeRgbaPng } from './png.ts'
+import { encodeImage } from './uxpEncode.ts'
 import {
   createLayerGroup,
   deleteAlphaChannel,
@@ -16,7 +16,7 @@ export function createUxpPort(getRoot: () => ExportRoot | null): PhotoshopPort {
   return {
     getDocumentSnapshot,
     readGroupPixels,
-    encodePng: async (image, opts) => encodeRgbaPng(image, opts.embedProfile),
+    encodeImage: (image, opts) => encodeImage(image, opts),
     listExisting: (relativeDir) => listExisting(getRoot(), relativeDir),
     writeFile: (relativePath, bytes) => writeFile(getRoot(), relativePath, bytes),
     renameLayerGroup,

@@ -4,7 +4,8 @@
 
 既存の検証・パッキング・書き出し計画を Photoshop UXP パネルへ結線する。Photoshop/UXP
 へのアクセスは `uxpDocument.ts`、`uxpFiles.ts`、`uxpStorage.ts` に閉じ込め、状態遷移と
-PNG エンコードは Node でも検査できる純粋な実装にしている。
+PNG エンコードは Node でも検査できる純粋な実装にしている。JPEG エンコードは
+Photoshop の Imaging API に委譲する。
 
 ## ファイル一覧と役割
 
@@ -12,6 +13,9 @@ PNG エンコードは Node でも検査できる純粋な実装にしている�
 - `index.html`: CSS とパネル本体のマウントポイント、`plugin.js` のエントリ。
 - `manifestCheck.ts`: manifest の機械検証。
 - `png.ts`: RGBA 8bit を依存なしの PNG(stored Deflate)へ変換。
+- `uxpEncode.ts`: PNG は `png.ts` へ委譲し、JPEG は Photoshop UXP の `imaging` API へ
+  RGB 3成分として渡してエンコードする。`stripAlpha` は RGBA の各画素から A を除き、
+  `toBytes` は Imaging API の base64 文字列または `ArrayBuffer` を `Uint8Array` に変換する。
 - `state.ts`: `AppState` の不変な遷移関数。
 - `actions.ts`: `PanelAction` の実行、検証・Fix・Preview・Export の結線。
 - `uxpDocument.ts`: ドキュメント、レイヤー、チャンネル、ピクセルの UXP 読み書き。
@@ -25,7 +29,8 @@ PNG エンコードは Node でも検査できる純粋な実装にしている�
   `gta.userProfiles` に配列を、`gta.activeProfileId` に選択中 ID を保存する。UXP に依存しない。
 - `profileFiles.ts`: UXP の JSON ファイル選択と UTF-8 の読み書き。ファイル選択 API に依存するため
   Node テストでは直接実行せず、JSON の検証は `profileStore.ts` で行う。
-- `uxpPort.ts`: 上記 UXP 実装と `PhotoshopPort` の組み立て。
+- `uxpPort.ts`: 上記 UXP 実装と `PhotoshopPort` の組み立て。`encodeImage` は
+  `uxpEncode.ts` に委譲し、旧 `encodePng` は公開しない。
 - `main.ts`: 起動、描画、イベント委譲、ダイアログ、通知購読。`render()` は `panelRoot.innerHTML`
   を丸ごと差し替えるため、都度 `.tab-content` の `scrollTop` を退避・復元し、Issue の開閉など
   内容量を変えない操作でパネルがトップへ戻らないようにしている。
@@ -41,7 +46,17 @@ PNG エンコードは Node でも検査できる純粋な実装にしている�
   （既存の file URL も再エンコードして `#` や `?` をパスとして保持する）。
 - `readGroupPixels`: `imaging.getPixels({ document, layer, targetSize, applyAlpha: false })`。
   戻り値の実際の `components` を保持し、`dispose()` を必ず呼ぶ。
-- `encodePng`: `png.ts` の自前エンコーダ。UXP の JPEG 系エンコード API は使用しない。
+- `encodeImage` (PNG): `png.ts` の自前エンコーダ。imaging は呼ばない。
+- `encodeImage` (JPEG): `stripAlpha` で RGB interleave に変換し、
+  `imaging.createImageDataFromBuffer(buffer, { width, height, components: 3,
+  chunky: true, colorSpace: 'RGB', colorProfile })` を呼んだ後、
+  `imaging.encodeImageData({ imageData, base64: true })` を呼ぶ。生成した
+  `PhotoshopImageData` は encode 成否にかかわらず `dispose()` する。
+- Adobe の [Imaging API ドキュメント](https://developer.adobe.com/photoshop/uxp/2022/ps-reference/media/imaging)
+  では `encodeImageData` の指定は `imageData` と任意の `base64` のみで、出力は
+  `Number[] | string` とされている。したがって JPEG の形式と `quality` を指定する
+  オプションはなく、今回の `quality` は無視する。実装は契約上の `ArrayBuffer | string`
+  を受け、実機では `base64: true` を指定して文字列を受け取る。
 - `listExisting`: `resolveFolder()`、`Folder.getEntries()`、`Entry.getMetadata()`。
 - `writeFile`: `Folder.createFile(..., { overwrite: true })` と `File.write(..., binary)`。
 - `renameLayerGroup`: `core.executeAsModal()` 内で `layer.name` を変更する。

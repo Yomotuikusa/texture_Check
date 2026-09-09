@@ -33,6 +33,7 @@ test('renders CHECK rows, tones, escaped issues, details, and fixes', () => {
     headline: { text: '注意', tone: 'error' },
     issues: [{
       id: 'issue-1', badge: { symbol: '⚠', tone: 'warn' }, title: '<script>alert(1)</script>', detail: '詳細', expanded: true,
+      manualInstructions: [],
       fixes: [{ label: '修正', destructive: true, issueId: 'issue-1', fixIndex: 4 }],
     }],
   }))
@@ -44,9 +45,29 @@ test('renders CHECK rows, tones, escaped issues, details, and fixes', () => {
   assert.match(html, /data-destructive="true"/)
 
   const closed = renderCheckTab(checkView({ issues: [{
-    id: 'closed', badge: { symbol: '●', tone: 'info' }, title: 'Closed', detail: 'hidden detail', expanded: false, fixes: [],
+    id: 'closed', badge: { symbol: '●', tone: 'info' }, title: 'Closed', detail: 'hidden detail', expanded: false, fixes: [], manualInstructions: ['hidden instruction'],
   }] }))
   assert.doesNotMatch(closed, /hidden detail/)
+  assert.doesNotMatch(closed, /hidden instruction/)
+})
+
+test('renders escaped manual instructions before executable fixes', () => {
+  const html = renderCheckTab(checkView({
+    issues: [{
+      id: 'manual', badge: { symbol: '⚠', tone: 'warn' }, title: '手動対応', detail: '詳細', expanded: true,
+      manualInstructions: ['レイヤーを確認', '<script>alert(1)</script>'],
+      fixes: [{ label: '実行', destructive: false, issueId: 'manual', fixIndex: 2 }],
+    }],
+  }))
+  assert.match(html, /<ul class="manual-fixes"><li class="manual-fix">手動対応: レイヤーを確認<\/li><li class="manual-fix">手動対応: &lt;script&gt;alert\(1\)&lt;\/script&gt;<\/li><\/ul>/)
+  assert.doesNotMatch(html, /<script>/)
+  assert.ok(html.indexOf('</ul>') < html.indexOf('class="actions issue-fixes"'))
+
+  const noInstructions = renderCheckTab(checkView({ issues: [{
+    id: 'none', badge: { symbol: '●', tone: 'info' }, title: 'なし', detail: '詳細', expanded: true,
+    manualInstructions: [], fixes: [],
+  }] }))
+  assert.doesNotMatch(noInstructions, /class="manual-fixes"/)
 })
 
 test('renders EXPORT destination, controls, rows, packing, progress, and history', () => {
@@ -108,6 +129,8 @@ test('provides embeddable CSS with all status tones', () => {
   assert.ok(PANEL_CSS.length > 0)
   for (const tone of ['tone-pass', 'tone-warn', 'tone-error', 'tone-info']) assert.match(PANEL_CSS, new RegExp(`\\.${tone}\\b`))
   assert.doesNotMatch(PANEL_CSS, /<\/style>/i)
+  assert.match(PANEL_CSS, /\.manual-fixes\s*\{[^}]*color:\s*#aaa[^}]*list-style:\s*none/s)
+  assert.match(PANEL_CSS, /\.manual-fix\s*\{[^}]*color:\s*#aaa/s)
 })
 
 test('provides a fixed panel layout with a scrollable tab body', () => {

@@ -23,6 +23,8 @@ html, body { height: 100%; margin: 0; }
 .row-main { display: flex; gap: 7px; align-items: baseline; }
 .badge { min-width: 14px; font-weight: 700; }
 .detail, .note { margin: 4px 0 0 21px; }
+.manual-fixes { margin: 4px 0 0 21px; padding: 0; color: #aaa; list-style: none; }
+.manual-fix { margin: 2px 0; color: #aaa; }
 .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
 button, select { box-sizing: border-box; color: #eee; background: #444; border: 1px solid #666; padding: 5px 7px; }
 button:disabled { color: #777; background: #333; border-color: #444; }

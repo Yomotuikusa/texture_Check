@@ -29,7 +29,10 @@ export interface IssueVM {
   title: string
   detail: string
   expanded: boolean
+  /** kind:'manual' を含まない。fixIndex は Issue.fixes 内の元の添字を保つ。 */
   fixes: FixVM[]
+  /** kind:'manual' の instruction を Issue.fixes の出現順に並べたもの。 */
+  manualInstructions: string[]
 }
 export interface TextureRowVM { label: string; badge: BadgeVM; note: string }
 

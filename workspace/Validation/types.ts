@@ -9,12 +9,14 @@ export type FixProposal =
   | { kind: 'renameLayerGroup'; label: string; groupId: number; to: string }
   | { kind: 'deleteAlphaChannel'; label: string; channelName: string }
   | { kind: 'flipGreenChannel'; label: string; groupId: number }
+  | { kind: 'createLayerGroup'; label: string; groupName: string }
   | { kind: 'manual'; label: string; instruction: string }
 
-/** exportResize / exportRename / manual 以外は Photoshop を変更する提案。 */
+/** exportResize / exportRename / createLayerGroup / manual 以外は Photoshop を破壊的に変更する提案。 */
 export function isDestructive(fix: FixProposal): boolean {
   return fix.kind !== 'exportResize'
     && fix.kind !== 'exportRename'
+    && fix.kind !== 'createLayerGroup'
     && fix.kind !== 'manual'
 }
 

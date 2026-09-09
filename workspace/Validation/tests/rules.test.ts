@@ -90,6 +90,20 @@ test('required maps follow profile order and do not block export', () => {
   assert.deepEqual(issues.map((issue) => issue.target), ['AO', 'Metallic'])
   assert.equal(issues[0].blocksExport, false)
   assert.match(issues[0].detail, /このマップを使う出力は書き出しから除外されます/)
+  assert.deepEqual(issues[0].fixes, [{
+    kind: 'createLayerGroup', label: 'AO を追加', groupName: 'AO',
+  }])
+  assert.equal(issues[1].fixes[0].kind, 'createLayerGroup')
+  if (issues[1].fixes[0].kind === 'createLayerGroup') {
+    assert.equal(issues[1].fixes[0].groupName, 'Metallic')
+  }
+  assert.deepEqual(requiredMapsRule({
+    snapshot: snapshot(),
+    textureSet: textureSet(),
+    profile: profile({ requiredMaps: ['BaseColor'] }),
+  })[0].fixes, [{
+    kind: 'createLayerGroup', label: 'BaseColor を追加', groupName: 'BaseColor',
+  }])
   assert.deepEqual(requiredMapsRule({
     snapshot: snapshot(),
     textureSet: textureSet({ resolved: { AO: group('AO') } }),
@@ -182,12 +196,14 @@ test('document alpha channels propose deletion in input order', () => {
 })
 
 test('destructive fix classification matches the contract', () => {
-  for (const kind of ['exportResize', 'exportRename', 'manual'] as const) {
+  for (const kind of ['exportResize', 'exportRename', 'createLayerGroup', 'manual'] as const) {
     assert.equal(isDestructive(kind === 'exportResize'
       ? { kind, label: '', to: { width: 1, height: 1 } }
       : kind === 'exportRename'
         ? { kind, label: '', to: 'x' }
-        : { kind, label: '', instruction: 'x' }), false)
+        : kind === 'createLayerGroup'
+          ? { kind, label: '', groupName: 'BaseColor' }
+          : { kind, label: '', instruction: 'x' }), false)
   }
   assert.equal(isDestructive({ kind: 'renameLayerGroup', label: '', groupId: 1, to: 'x' }), true)
   assert.equal(isDestructive({ kind: 'deleteAlphaChannel', label: '', channelName: 'A' }), true)

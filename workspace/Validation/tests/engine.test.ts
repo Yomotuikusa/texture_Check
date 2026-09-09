@@ -10,11 +10,11 @@ test('ALL_RULES has the required execution order', () => {
   ])
 })
 
-test('validate skips disabled rules and aggregates severity counts', () => {
+test('validate skips off rules and aggregates severity counts', () => {
   const result = validate({
     snapshot: snapshot({ width: 1800, height: 2048 }),
     textureSet: textureSet(),
-    profile: profile({ enabledRules: { ...allRules(true), powerOfTwo: false } }),
+    profile: profile({ ruleSeverity: { ...allRules('error'), powerOfTwo: 'off' } }),
   })
   assert.equal(result.issues.some((issue) => issue.ruleId === 'powerOfTwo'), false)
   assert.equal(result.errorCount, 5)
@@ -23,7 +23,7 @@ test('validate skips disabled rules and aggregates severity counts', () => {
   const empty = validate({
     snapshot: snapshot({ width: 1800, height: 2048 }),
     textureSet: textureSet(),
-    profile: profile({ enabledRules: allRules(false) }),
+    profile: profile({ ruleSeverity: allRules('off') }),
   })
   assert.deepEqual(empty, {
     issues: [], errorCount: 0, warningCount: 0, infoCount: 0, canExport: true,
@@ -53,8 +53,8 @@ test('an error that does not block export still permits export', () => {
   const result = validate({
     snapshot: snapshot(),
     textureSet: textureSet({ duplicates: [{ kind: 'AO', groups: [group('AO', 1), group('ao', 2)] }] }),
-    profile: profile({ enabledRules: {
-      ...allRules(false), layerNaming: true,
+    profile: profile({ ruleSeverity: {
+      ...allRules('off'), layerNaming: 'error',
     } }),
   })
   assert.equal(result.errorCount, 1)

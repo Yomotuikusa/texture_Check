@@ -20,13 +20,22 @@ let state: AppState = initialState(builtinProfiles[0], builtinProfiles)
 let exportRoot: ExportRoot | null = null
 let notificationSubscribed = false
 
+/**
+ * innerHTML の再描画は `.tab-content` を含めてノードを丸ごと作り直すため、
+ * 何もしなければスクロール位置は毎回 0 に戻る(Issue の開閉など、内容量を
+ * 変えない操作でもトップへ戻される不具合の原因)。旧ノードの scrollTop を
+ * 読み、新ノードに書き戻すことでスクロール位置を引き継ぐ。
+ */
 function render(): void {
+  const scrollTop = panelRoot.querySelector('.tab-content')?.scrollTop ?? 0
   panelRoot.innerHTML = renderPanel({
     activeTab: state.activeTab,
     check: buildCheckView(state),
     export: buildExportView(state),
     settings: buildSettingsView(state),
   })
+  const scrollContainer = panelRoot.querySelector('.tab-content')
+  if (scrollContainer !== null) scrollContainer.scrollTop = scrollTop
 }
 
 function notify(message: string): void {

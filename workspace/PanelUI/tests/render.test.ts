@@ -123,3 +123,10 @@ test('provides a fixed panel layout with a scrollable tab body', () => {
   assert.match(PANEL_CSS, /\.tab-content\s*\{[^}]*overflow-x:\s*hidden/s)
   assert.match(PANEL_CSS, /\.tab-content\s*\{[^}]*min-height:\s*0/s)
 })
+
+test('sizes #gta-root so the html/body height chain reaches .panel', () => {
+  // index.html mounts .panel inside #gta-root; without an explicit height here,
+  // .panel's `height: 100%` resolves against an auto-height ancestor and is
+  // ignored, so overflow never has a bounded box to scroll within.
+  assert.match(PANEL_CSS, /#gta-root\s*\{[^}]*height:\s*100%/s)
+})

@@ -7,6 +7,7 @@ export const PANEL_CSS = `
   font-size: 12px;
 }
 html, body { height: 100%; margin: 0; }
+#gta-root { display: block; height: 100%; }
 .panel { display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding: 10px; min-width: 260px; }
 .tabs { display: flex; flex: 0 0 auto; gap: 4px; margin: -2px 0 10px; }
 .tab-content { flex: 1 1 auto; overflow-y: auto; overflow-x: hidden; min-height: 0; }

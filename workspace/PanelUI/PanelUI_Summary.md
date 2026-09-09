@@ -40,3 +40,9 @@ ViewModel/types.ts の3タブ ViewModel と Profile/types.ts の RuleId を読�
 `style.ts` は `html, body` と `.panel` を高さ 100% にし、`.panel` を縦方向の flex コンテナとして
 構成する。`.tabs` は縮まず常に表示され、`.tab-content` が残りの高さを使って縦方向にスクロールする。
 `min-height: 0` により、項目数の多いタブでもホストの固定高さから内容がはみ出さない。
+
+`.panel` は `PluginShell/index.html` の `#gta-root`(`innerHTML` で描画結果が挿入される要素)の
+直下に置かれる。`#gta-root` 自身に明示的な高さがないと、`.panel` の `height: 100%` は
+「高さが確定していない親」に対する百分率として無視され、`.tab-content` のスクロールが機能する
+土台(確定した高さのボックス)自体が生まれない。そのため `style.ts` は `#gta-root { height: 100%; }`
+も併せて指定する。`index.html`/`main.ts` の構造は変更せず、既存の要素 id をセレクタに使うのみ。

@@ -19,7 +19,9 @@ PNG エンコードは Node でも検査できる純粋な実装にしている�
   token 失効エラーへ正規化する。
 - `uxpStorage.ts`: フォルダ選択、token の保存・復元、相対フォルダ解決。
 - `uxpPort.ts`: 上記 UXP 実装と `PhotoshopPort` の組み立て。
-- `main.ts`: 起動、描画、イベント委譲、ダイアログ、通知購読。
+- `main.ts`: 起動、描画、イベント委譲、ダイアログ、通知購読。`render()` は `panelRoot.innerHTML`
+  を丸ごと差し替えるため、都度 `.tab-content` の `scrollTop` を退避・復元し、Issue の開閉など
+  内容量を変えない操作でパネルがトップへ戻らないようにしている。
 - `build.mjs`: 型除去、ESM から classic script への変換、単一 `plugin.js` への束ね、manifest/HTML の出力。
 - `tests/`: manifest、PNG、状態、アクション、ビルドの機械検証。
 

@@ -9,7 +9,7 @@ import {
 
 function state(): AppState {
   const profile = getBuiltinProfile('UE5_Default')!
-  return initialState(profile, [{ id: profile.id, displayName: profile.displayName }])
+  return initialState(profile, [{ id: profile.id, displayName: profile.displayName, builtin: true }])
 }
 
 test('state transitions reset dependent data and preserve input', () => {
@@ -50,8 +50,8 @@ test('tab, issue, profile, and rule transitions are immutable', () => {
   assert.equal(profile.plan, null)
   assert.deepEqual(profile.overrides, { size: null, assetName: null })
   const toggled = withToggledRule(original, 'powerOfTwo')
-  assert.equal(toggled.profile.enabledRules.powerOfTwo, false)
-  assert.equal(original.profile.enabledRules.powerOfTwo, true)
+  assert.equal(toggled.profile.ruleSeverity.powerOfTwo, 'off')
+  assert.equal(original.profile.ruleSeverity.powerOfTwo, 'error')
   assert.equal(original.activeTab, 'check')
 })
 

@@ -33,7 +33,8 @@ function makeState(overrides: Partial<AppState> = {}): AppState {
   return {
     activeTab: 'check', profile, availableProfiles: [], snapshot, textureSet, validation,
     plan: null, overrides: { size: null, assetName: null }, expandedIssueIds: [],
-    exportRootLabel: 'Exports', busy: null, lastExport: null, ...overrides,
+    exportRootLabel: 'Exports', busy: null, lastExport: null,
+    draft: null, draftOriginalId: null, draftErrors: [], ...overrides,
   }
 }
 
@@ -43,6 +44,7 @@ function context(port: PhotoshopPort, overrides: Partial<{
 }> = {}): ActionContext & { notices: string[]; progress: NonNullable<AppState['busy']>[] } {
   const notices: string[] = []
   const progress: NonNullable<AppState['busy']>[] = []
+  let storedProfiles: import('../../Profile/types.ts').Profile[] = []
   return {
     port,
     confirmDestructive: overrides.confirm ?? (async () => true),
@@ -51,6 +53,13 @@ function context(port: PhotoshopPort, overrides: Partial<{
     clearExportRoot: () => undefined,
     reportProgress: (busy) => { if (busy !== null) progress.push(busy) },
     profileById: () => null,
+    profiles: {
+      list: () => [...storedProfiles],
+      save: (profiles) => { storedProfiles = [...profiles] },
+      saveActiveId: () => undefined,
+    },
+    pickProfileJson: async () => null,
+    saveProfileJson: async () => true,
     notices,
     progress,
   }

@@ -66,8 +66,8 @@ export function state(overrides: Partial<AppState> = {}): AppState {
     activeTab: 'check',
     profile: profile(),
     availableProfiles: [
-      { id: 'UE5_Default', displayName: 'UE5 Default' },
-      { id: 'Unity_URP', displayName: 'Unity URP' },
+      { id: 'UE5_Default', displayName: 'UE5 Default', builtin: true },
+      { id: 'Unity_URP', displayName: 'Unity URP', builtin: true },
     ],
     snapshot: snapshot(),
     textureSet: textureSet(),
@@ -78,6 +78,9 @@ export function state(overrides: Partial<AppState> = {}): AppState {
     exportRootLabel: null,
     busy: null,
     lastExport: null,
+    draft: null,
+    draftOriginalId: null,
+    draftErrors: [],
     ...overrides,
   }
 }

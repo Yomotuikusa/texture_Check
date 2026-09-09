@@ -7,24 +7,39 @@
 
 ## ファイル一覧と役割
 
-- `types.ts`: AppState と3タブの ViewModel 公開型を定義する。
+- `types.ts`: AppState と3タブの ViewModel 公開型を定義する。AppState は builtin プロファイル一覧と
+  draft、draftOriginalId、draftErrors を保持し、RuleToggleVM は severity と enabled を持つ。
 - `badge.ts`: Tone と Severity を表示バッジへ変換する。
 - `format.ts`: 送出先と packing channel の共通表示を整形する。
 - `check.ts`: 検証結果、マップ行、Issue、Fix、活性条件から CHECK を組み立てる。`manual` Fix は実行用 Fix から除外して指示文へ変換し、残った Fix の元添字を保持する。ドキュメント未オープン時は Issue と安全な Fix を表示・活性化しない。
 - `export.ts`: ExportPlan の項目、packing、進捗、直近結果から EXPORT を組み立てる。
 - `settings.ts`: Profile、ルール設定、packing、送出先から SETTINGS を組み立てる。
+- `profileDraft.ts`: フォームの1項目を Profile の不変な下書きへ変換・適用するリデューサを提供する。
+  DraftField は `id`、`displayName`、`maxSize`、`minSize`、`allowedSizes`、
+  `requirePowerOfTwo`、`powerOfTwoRounding`、`requireSquare`、`bitsPerChannel`、`normalFormat`、
+  `naming.assetPattern`、`export.format`、`export.jpegQuality`、`export.relativePath`、
+  `export.overwritePolicy`、`maps.<MapKind>`、`ruleSeverity.<RuleId>`、
+  `naming.textureNames.<outputKey>`、`export.colorSpace.<outputKey>`、`alphaPolicy.<outputKey>`、
+  `mapAliases.add/remove/set`、`packing.<index>.<channel>.<property>` を表す。
+  数値は整数文字列、allowedSizes はカンマ区切り整数、真偽値は on/off、列挙値は許可された値だけを
+  受け付け、変換できない値では draft を変更せずエラーを返す。別名追加は normalizeMapName でキー化し、
+  マップ状態は MAP_KINDS 順に整列する。
+- `packingDraft.ts`: packing の index、チャンネル種別、map/extract/invert/fallback/value を検査して
+  不変更新する。kind の切り替えでは map/constant の既定値を作り、none は alpha チャンネルだけ許可する。
 - `index.ts`: 公開インターフェイスを再エクスポートする。
 - `tests/fixtures.ts`: ViewModel テスト用の状態・Profile・計画を作る。
-- `tests/*.test.ts`: バッジと3タブの表示契約を検証する。
+- `tests/*.test.ts`: バッジと3タブの表示契約、Profile 下書きリデューサの変換・不変性契約を検証する。
 
 ## 公開インターフェイス
 
 `index.ts` から型、`badgeFor`、`toneForSeverity`、`buildCheckView`、
-`buildExportView`、`buildSettingsView` を公開する。
+`buildExportView`、`buildSettingsView` を公開する。下書き編集は `profileDraft.ts` の
+`applyDraftEdit`、packing 編集は `packingDraft.ts` の `applyPackingEdit` で提供する。
 
 ## 他機能との関係
 
 `Profile`、`AssetModel`、`Validation`、`ExportPlan` が作った状態を読み取り、表示用の新しい
-オブジェクトだけを返す。ViewModel はそれらの再計算を行わず、UI や Photoshop へも触れない。
+オブジェクトだけを返す。`profileDraft.ts` は `Profile/normalize.ts` と Profile 型を使い、
+`packingDraft.ts` に packing 編集を委譲する。ViewModel は保存・永続化や Photoshop API へ触れない。
 `IssueVM.manualInstructions` は `Issue.fixes` 内の `manual` 提案の `instruction` を出現順に保持し、
 `IssueVM.fixes` は実行可能な提案だけを元の `fixIndex` 付きで保持する。

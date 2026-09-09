@@ -1,6 +1,6 @@
 import type { DocumentSnapshot, TextureSet } from '../AssetModel/types.ts'
 import type { ExportOverrides, ExportPlan } from '../ExportPlan/types.ts'
-import type { Profile, RuleId } from '../Profile/types.ts'
+import type { Profile, RuleId, RuleSeverity } from '../Profile/types.ts'
 import type { Issue, Severity, ValidationResult } from '../Validation/types.ts'
 
 export type TabId = 'check' | 'export' | 'settings'
@@ -9,7 +9,8 @@ export type Tone = 'pass' | 'warn' | 'error' | 'info'
 export interface AppState {
   activeTab: TabId
   profile: Profile
-  availableProfiles: { id: string; displayName: string }[]
+  /** builtin が true の項目は編集・削除できない */
+  availableProfiles: { id: string; displayName: string; builtin: boolean }[]
   snapshot: DocumentSnapshot | null
   textureSet: TextureSet | null
   validation: ValidationResult | null
@@ -19,6 +20,12 @@ export interface AppState {
   exportRootLabel: string | null
   busy: { label: string; done: number; total: number } | null
   lastExport: { ok: number; failed: number; files: string[] } | null
+  /** 編集中の下書き。null なら閲覧モード */
+  draft: Profile | null
+  /** 複製して編集を始めた場合は null、既存ユーザープロファイルの編集なら元の id */
+  draftOriginalId: string | null
+  /** 直近の編集操作・保存試行で出たエラー */
+  draftErrors: string[]
 }
 
 export interface BadgeVM { symbol: '✓' | '⚠' | '✕' | '●'; tone: Tone }
@@ -78,14 +85,25 @@ export interface ExportViewModel {
   lastExportLines: string[]
 }
 
-export interface RuleToggleVM { ruleId: RuleId; label: string; enabled: boolean }
+export interface RuleToggleVM {
+  ruleId: RuleId
+  label: string
+  severity: RuleSeverity
+  enabled: boolean
+}
 export interface SettingsViewModel {
   profileOptions: { id: string; displayName: string; selected: boolean }[]
+  currentIsUser: boolean
+  editing: boolean
   ruleToggles: RuleToggleVM[]
   maxSizeLine: string
+  allowedSizesLine: string
   powerOfTwoLine: string
+  squareLine: string
+  bitDepthLine: string
   normalFormatLine: string
   exportFormatLine: string
+  overwriteLine: string
   destinationLine: string
   packingSummaryLines: string[]
 }

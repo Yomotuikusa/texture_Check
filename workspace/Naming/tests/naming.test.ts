@@ -34,6 +34,15 @@ test('templateTokens returns unique placeholders in appearance order', () => {
 })
 
 test('suggestAssetName reports incomplete normalized names', () => {
+  assert.deepEqual(suggestAssetName('Test_Hoge_hoge', assetPattern), {
+    kind: 'incomplete', partial: 'Hoge_Hoge', missingTokens: ['Category'],
+  })
+  assert.deepEqual(suggestAssetName('Rock_v2_A', assetPattern), {
+    kind: 'incomplete', partial: 'Rock_A', missingTokens: ['Name'],
+  })
+  assert.deepEqual(suggestAssetName('copy_test_Hoge', assetPattern), {
+    kind: 'incomplete', partial: 'Hoge', missingTokens: ['Category', 'Name'],
+  })
   assert.deepEqual(suggestAssetName('rock cliff final02', assetPattern), {
     kind: 'incomplete', partial: 'Rock_Cliff', missingTokens: ['Variant'],
   })
@@ -45,6 +54,9 @@ test('suggestAssetName reports incomplete normalized names', () => {
   })
   assert.deepEqual(suggestAssetName('', assetPattern), {
     kind: 'incomplete', partial: '', missingTokens: ['Category', 'Name', 'Variant'],
+  })
+  assert.deepEqual(suggestAssetName('Test_v2_Hoge_Hoge', assetPattern), {
+    kind: 'incomplete', partial: 'Hoge_Hoge', missingTokens: ['Variant'],
   })
 })
 
@@ -74,6 +86,15 @@ test('suggestAssetName normalizes separators, case, and surplus tokens', () => {
   assert.deepEqual(suggestAssetName('AO_Mask_A', assetPattern), {
     kind: 'confident', name: 'AO_Mask_A',
   })
+  assert.deepEqual(suggestAssetName('Test_Hoge_Hoge_Extra', assetPattern), {
+    kind: 'confident', name: 'Hoge_Hoge_Extra',
+  })
+})
+
+test('suggestAssetName maps removed positions for duplicate pattern tokens', () => {
+  assert.deepEqual(suggestAssetName('test_Hoge', '{A}_{A}_{B}'), {
+    kind: 'incomplete', partial: 'Hoge', missingTokens: ['A'],
+  })
 })
 
 test('suggestAssetName supports one-token patterns', () => {
@@ -96,4 +117,7 @@ test('checkAssetName reports problems in contract order', () => {
     'illegalChar', 'tokenCount',
   ])
   assert.deepEqual(checkAssetName('', assetPattern), ['tokenCount'])
+  assert.deepEqual(checkAssetName('Test_Hoge_hoge', assetPattern), [
+    'case', 'workingSuffix',
+  ])
 })

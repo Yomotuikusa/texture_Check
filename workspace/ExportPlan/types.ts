@@ -1,4 +1,4 @@
-import type { MapKind, PackingRecipe } from '../Profile/types.ts'
+import type { ExportFormat, MapKind, PackingRecipe } from '../Profile/types.ts'
 
 export interface ExistingFileInfo {
   fileName: string
@@ -23,7 +23,7 @@ export type ItemSource =
 
 export interface ExportItem {
   outputKey: string
-  /** 拡張子を含む。例 'Rock_Cliff_A_BC.png' */
+  /** 拡張子を含む。png なら '.png'、jpeg なら '.jpg' */
   fileName: string
   /** Export ルートからの相対パス。区切りは '/' */
   relativePath: string
@@ -38,6 +38,10 @@ export interface ExportItem {
   status: ExportStatus
   /** fallback で埋まる MapKind(パッキング出力のみ) */
   substituted: MapKind[]
+  /** Profile.export.format をそのまま保持する */
+  format: ExportFormat
+  /** Profile.export.jpegQuality をそのまま保持する(png でも保持) */
+  jpegQuality: number
 }
 
 export interface ExcludedItem {

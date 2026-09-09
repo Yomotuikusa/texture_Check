@@ -15,6 +15,8 @@ PNG エンコードは Node でも検査できる純粋な実装にしている�
 - `state.ts`: `AppState` の不変な遷移関数。
 - `actions.ts`: `PanelAction` の実行、検証・Fix・Preview・Export の結線。
 - `uxpDocument.ts`: ドキュメント、レイヤー、チャンネル、ピクセルの UXP 読み書き。
+  `DocumentMode` と `BitsPerChannelType` の enum 値は、AssetModel の `ColorMode` と
+  `8 | 16 | 32` へ変換してスナップショットへ格納する。
 - `uxpFiles.ts`: persistent token ルート配下の列挙とバイナリ書き込み。解決後のファイル操作も
   token 失効エラーへ正規化する。
 - `uxpStorage.ts`: フォルダ選択、token の保存・復元、相対フォルダ解決。
@@ -57,6 +59,7 @@ PNG エンコードは Node でも検査できる純粋な実装にしている�
 - 2048×2048 の `getPixels`、PNG 化、書き込みに要する時間と UI 応答性。
 - `imaging.putPixels()` によるグループへの緑チャンネル書き戻し結果。
 - ドキュメントの `path`、`layers`、`kind`、channel の `kind/type` の実機値。
+- `DocumentMode` / `BitsPerChannelType` の想定キー名と、実機で返される実際の enum 値が一致するか。
 - `document.createLayerGroup({ name })` が実機の Photoshop/UXP バージョンで利用でき、
   指定名の空グループを最上位に作成すること。
 

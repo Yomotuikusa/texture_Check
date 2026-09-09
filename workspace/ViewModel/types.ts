@@ -91,10 +91,49 @@ export interface RuleToggleVM {
   severity: RuleSeverity
   enabled: boolean
 }
+
+export type FieldKind = 'text' | 'number' | 'checkbox' | 'select'
+
+export interface FieldVM {
+  /** DraftField 識別子そのもの */
+  field: string
+  label: string
+  kind: FieldKind
+  /** text/number/select は現在値の文字列。checkbox は 'on' | 'off' */
+  value: string
+  /** select のときのみ。value は applyDraftEdit が受け付ける値そのもの */
+  options?: { value: string; label: string }[]
+}
+
+export interface OutputEditVM { outputKey: string; fields: FieldVM[] }
+export interface AliasEditVM { key: string; mapField: FieldVM; removeField: string }
+export interface ChannelEditVM {
+  channel: 'R' | 'G' | 'B' | 'A'
+  /** channelDescription() の結果 */
+  summary: string
+  fields: FieldVM[]
+}
+export interface PackingEditVM { outputKey: string; channels: ChannelEditVM[] }
+
+export interface ProfileEditViewModel {
+  /** 例: '新規プロファイル' (draftOriginalId が null) / '編集: <displayName>' */
+  title: string
+  general: FieldVM[]
+  maps: FieldVM[]
+  rules: FieldVM[]
+  exportFields: FieldVM[]
+  outputs: OutputEditVM[]
+  aliases: AliasEditVM[]
+  addAliasField: FieldVM
+  packing: PackingEditVM[]
+  errors: string[]
+}
+
 export interface SettingsViewModel {
   profileOptions: { id: string; displayName: string; selected: boolean }[]
   currentIsUser: boolean
   editing: boolean
+  edit: ProfileEditViewModel | null
   ruleToggles: RuleToggleVM[]
   maxSizeLine: string
   allowedSizesLine: string

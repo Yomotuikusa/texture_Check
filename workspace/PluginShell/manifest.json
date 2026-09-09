@@ -1,0 +1,22 @@
+{
+  "manifestVersion": 5,
+  "id": "com.gametexture.assistant",
+  "name": "Game Texture Assistant",
+  "version": "0.1.0",
+  "main": "index.html",
+  "host": [{ "app": "PS", "minVersion": "24.0.0" }],
+  "entrypoints": [
+    {
+      "type": "panel",
+      "id": "gtaPanel",
+      "label": { "default": "Game Texture Assistant" },
+      "minimumSize": { "width": 260, "height": 400 },
+      "maximumSize": { "width": 800, "height": 2400 },
+      "preferredDockedSize": { "width": 320, "height": 640 },
+      "preferredFloatingSize": { "width": 360, "height": 720 }
+    }
+  ],
+  "requiredPermissions": {
+    "localFileSystem": "request"
+  }
+}

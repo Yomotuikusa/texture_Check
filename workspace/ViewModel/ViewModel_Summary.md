@@ -9,11 +9,17 @@
 
 - `types.ts`: AppState と3タブの ViewModel 公開型を定義する。AppState は builtin プロファイル一覧と
   draft、draftOriginalId、draftErrors を保持し、RuleToggleVM は severity と enabled を持つ。
+  FieldVM、ProfileEditViewModel、PackingEditVM などの編集フォーム型と SettingsViewModel.edit も定義する。
 - `badge.ts`: Tone と Severity を表示バッジへ変換する。
 - `format.ts`: 送出先と packing channel の共通表示を整形する。
 - `check.ts`: 検証結果、マップ行、Issue、Fix、活性条件から CHECK を組み立てる。`manual` Fix は実行用 Fix から除外して指示文へ変換し、残った Fix の元添字を保持する。ドキュメント未オープン時は Issue と安全な Fix を表示・活性化しない。
 - `export.ts`: ExportPlan の項目、packing、進捗、直近結果から EXPORT を組み立てる。
 - `settings.ts`: Profile、ルール設定、packing、送出先から SETTINGS を組み立てる。
+- `profileEdit.ts`: draft の一般設定、マップ、ルール、出力、別名と packing を、PanelUI が
+  均一に描画できる編集フォームの FieldVM へ変換する。DraftField の識別子は
+  `profileDraft.ts` の受付形式をそのまま使い、エラー配列も編集ビューへ渡す。
+- `packingEdit.ts`: PackingRecipe の各チャンネルを kind と種別ごとの FieldVM に変換し、
+  `channelDescription()` による概要を添える。map/constant/none の選択肢と現在値を提供する。
 - `profileDraft.ts`: フォームの1項目を Profile の不変な下書きへ変換・適用するリデューサを提供する。
   DraftField は `id`、`displayName`、`maxSize`、`minSize`、`allowedSizes`、
   `requirePowerOfTwo`、`powerOfTwoRounding`、`requireSquare`、`bitsPerChannel`、`normalFormat`、
@@ -34,8 +40,9 @@
 ## 公開インターフェイス
 
 `index.ts` から型、`badgeFor`、`toneForSeverity`、`buildCheckView`、
-`buildExportView`、`buildSettingsView` を公開する。下書き編集は `profileDraft.ts` の
-`applyDraftEdit`、packing 編集は `packingDraft.ts` の `applyPackingEdit` で提供する。
+`buildExportView`、`buildSettingsView`、`buildProfileEditView`、`buildPackingEditViews` を公開する。
+下書き編集は `profileDraft.ts` の `applyDraftEdit`、packing 編集は `packingDraft.ts` の
+`applyPackingEdit` で提供する。`SettingsViewModel.edit` は draft があるときの編集ビューである。
 
 ## 他機能との関係
 

@@ -1,4 +1,5 @@
 import { destinationLine, packingSummaryLines } from './format.ts'
+import { buildProfileEditView } from './profileEdit.ts'
 import type { RuleId } from '../Profile/types.ts'
 import type { AppState, RuleToggleVM, SettingsViewModel } from './types.ts'
 
@@ -44,6 +45,9 @@ export function buildSettingsView(state: AppState): SettingsViewModel {
       (option) => option.id === profile.id && option.builtin === false,
     ),
     editing: state.draft !== null,
+    edit: state.draft === null
+      ? null
+      : buildProfileEditView(state.draft, state.draftOriginalId, state.draftErrors),
     ruleToggles: ruleToggles(state),
     maxSizeLine: `最大 ${profile.maxSize} / 最小 ${profile.minSize}`,
     allowedSizesLine: profile.allowedSizes === null

@@ -12,6 +12,14 @@ export type PanelAction =
   | { type: 'runExport' }
   | { type: 'selectProfile'; profileId: string }
   | { type: 'toggleRule'; ruleId: RuleId }
+  | { type: 'duplicateProfile' }
+  | { type: 'editProfile' }
+  | { type: 'deleteProfile' }
+  | { type: 'exportProfileJson' }
+  | { type: 'importProfileJson' }
+  | { type: 'editDraft'; field: string; value: string }
+  | { type: 'saveDraft' }
+  | { type: 'cancelDraft' }
 
 export function serializeAction(action: PanelAction): string {
   return JSON.stringify(action)
@@ -84,6 +92,25 @@ export function parseAction(raw: string): PanelAction | null {
         return hasOnlyKeys(value, 'type', 'ruleId') && isRuleId(value.ruleId)
           ? { type: 'toggleRule', ruleId: value.ruleId }
           : null
+      case 'duplicateProfile':
+        return hasOnlyKeys(value, 'type') ? { type: 'duplicateProfile' } : null
+      case 'editProfile':
+        return hasOnlyKeys(value, 'type') ? { type: 'editProfile' } : null
+      case 'deleteProfile':
+        return hasOnlyKeys(value, 'type') ? { type: 'deleteProfile' } : null
+      case 'exportProfileJson':
+        return hasOnlyKeys(value, 'type') ? { type: 'exportProfileJson' } : null
+      case 'importProfileJson':
+        return hasOnlyKeys(value, 'type') ? { type: 'importProfileJson' } : null
+      case 'editDraft':
+        return hasOnlyKeys(value, 'type', 'field', 'value')
+          && isString(value.field) && value.field.length > 0 && isString(value.value)
+          ? { type: 'editDraft', field: value.field, value: value.value }
+          : null
+      case 'saveDraft':
+        return hasOnlyKeys(value, 'type') ? { type: 'saveDraft' } : null
+      case 'cancelDraft':
+        return hasOnlyKeys(value, 'type') ? { type: 'cancelDraft' } : null
       default:
         return null
     }

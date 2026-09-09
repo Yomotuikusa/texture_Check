@@ -103,15 +103,41 @@ test('renders SETTINGS profiles, rules, selected and checked state', () => {
     ],
     packingSummaryLines: ['pack one', 'pack two'],
   }))
-  assert.equal((html.match(/data-action=/g) ?? []).length, 10)
+  assert.equal((html.match(/data-action=/g) ?? []).length, 15)
   for (const id of ['one', 'two']) assert.match(html, new RegExp(actionText({ type: 'selectProfile', profileId: id })))
   assert.match(html, /value="two" selected/)
   for (const ruleId of ['resolution', 'powerOfTwo', 'documentFormat', 'assetNaming', 'layerNaming', 'requiredMaps', 'outputAlpha', 'documentAlphaChannels']) {
     assert.match(html, new RegExp(actionText({ type: 'toggleRule', ruleId: ruleId as never })))
   }
   assert.match(html, /type="checkbox" checked/)
+  for (const type of ['duplicateProfile', 'editProfile', 'deleteProfile', 'exportProfileJson', 'importProfileJson']) {
+    assert.match(html, new RegExp(actionText({ type } as never)))
+  }
+  assert.match(html, new RegExp(`<button[^>]*${actionText({ type: 'editProfile' })}[^>]*disabled`))
+  assert.match(html, new RegExp(`<button[^>]*${actionText({ type: 'deleteProfile' })}[^>]*disabled`))
   assert.match(html, /pack one/)
   assert.match(html, /pack two/)
+})
+
+test('renders user profile edit controls and edit-only settings body', () => {
+  const editable = renderSettingsTab(settingsView({
+    currentIsUser: true,
+    allowedSizesLine: '許可: 256 / 512',
+    squareLine: '正方形: 必須',
+    bitDepthLine: 'ビット深度: 16 bit',
+    overwriteLine: '既存ファイル: スキップ',
+  }))
+  assert.doesNotMatch(editable, /disabled/)
+  for (const line of ['許可: 256 / 512', '正方形: 必須', 'ビット深度: 16 bit', '既存ファイル: スキップ']) assert.match(editable, new RegExp(line))
+
+  const editing = renderSettingsTab(settingsView({ editing: true, edit: {
+    title: '新規プロファイル', general: [], maps: [], rules: [], exportFields: [], outputs: [],
+    aliases: [], addAliasField: { field: 'mapAliases.add', label: '別名', kind: 'text', value: '' },
+    packing: [], errors: [],
+  } }))
+  assert.doesNotMatch(editing, /profile-select/)
+  assert.doesNotMatch(editing, /rules-section/)
+  assert.match(editing, /class="edit-title">新規プロファイル/)
 })
 
 test('renders only the active panel body while keeping all tab actions', () => {

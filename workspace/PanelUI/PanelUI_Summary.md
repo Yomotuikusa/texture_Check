@@ -8,19 +8,21 @@ ViewModel から Photoshop UXP パネル用の HTML 文字列と CSS を作る�
 ## ファイル一覧と役割
 
 - `escape.ts`: HTML テキスト・属性値をエスケープする。
-- `actions.ts`: `data-action` に格納する PanelAction の JSON 直列化と安全な復元を行う。
+- `actions.ts`: `data-action` に格納する PanelAction の JSON 直列化と安全な復元を行う。プロファイル複製・編集・削除・JSON 入出力、下書き編集、保存・キャンセルも扱う。
 - `style.ts`: ダークで縦長のパネル用 CSS を提供する。ホストの高さに合わせた flex レイアウトを組み、タブバーを固定表示したまま `.tab-content` のみ縦スクロールさせる。手動対応指示は Fix ボタンと区別した淡色・マーカーなしリストで表示する。
 - `check.ts`: CHECK ViewModel の概要、Issue アコーディオン、手動対応指示、Fix 操作を描画する。手動対応指示と Fix 操作は Issue が展開されている場合だけ出力する。
 - `export.ts`: EXPORT ViewModel の出力項目、Packing、進捗、結果を描画する。
-- `settings.ts`: SETTINGS ViewModel の Profile 選択、ルール、設定概要を描画する。
+- `settings.ts`: SETTINGS ViewModel の Profile 選択、プロファイル操作ボタン、ルール、設定概要を描画する。編集中は編集フォームだけを描画する。
+- `profileEdit.ts`: ProfileEditViewModel の各 FieldVM、出力、別名、packing チャンネル、エラーと保存・キャンセル操作を HTML に描画する。入力要素自身に空の editDraft アクションを付ける。
 - `shell.ts`: 3タブのタブバーと選択中タブの本体を描画する。
 - `index.ts`: PanelUI の公開インターフェイスを再エクスポートする。
-- `tests/*.test.ts`: エスケープ、アクション、HTML、CSS の契約を検証する。
+- `tests/*.test.ts`: エスケープ、アクション、設定・編集フォームの HTML、CSS の契約を検証する。
 
 ## 公開インターフェイス
 
 `index.ts` から `escapeHtml`、`escapeAttr`、`PanelAction`、`serializeAction`、`parseAction`、
-`PANEL_CSS`、各タブの render 関数、`PanelViewModel`、`renderPanel` を公開する。
+`PANEL_CSS`、各タブの render 関数、`renderField`、`renderProfileEditForm`、`PanelViewModel`、
+`renderPanel` を公開する。
 
 ## イベント委譲 (010 向け)
 
@@ -28,7 +30,8 @@ ViewModel から Photoshop UXP パネル用の HTML 文字列と CSS を作る�
 010 はパネルのクリックまたは変更イベントを親要素で受け、対象要素の `data-action` を読み、
 HTML 属性のエンティティをブラウザ／UXP に復元させた文字列を `parseAction` に渡して状態更新へ
 ディスパッチする。タブ切替は3つのボタン、Issue 開閉と Fix は各要素、ルール切替は checkbox、
-Profile 切替は option の `data-action` を対象にする。空状態の画面には操作属性を出力しない。
+Profile 切替は option の `data-action` を対象にする。編集フォームでは入力要素自身に
+`editDraft` を付け、入力値の読み取り・差し替えは PluginShell 側に委譲する。
 
 ## 他機能との関係
 

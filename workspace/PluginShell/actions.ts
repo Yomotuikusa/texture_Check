@@ -18,6 +18,7 @@ import {
   withValidation,
 } from './state.ts'
 import type { Profile } from '../Profile/types.ts'
+import { applyProfileAction, isProfileAction } from './profileActions.ts'
 
 export interface ActionContext {
   port: PhotoshopPort
@@ -26,7 +27,15 @@ export interface ActionContext {
   pickExportRoot: () => Promise<string | null>
   clearExportRoot: () => void
   reportProgress: (busy: AppState['busy']) => void
+  /** 組み込みとユーザーの両方から探す */
   profileById: (profileId: string) => Profile | null
+  profiles: {
+    list: () => Profile[]
+    save: (profiles: Profile[]) => void
+    saveActiveId: (id: string) => void
+  }
+  pickProfileJson: () => Promise<string | null>
+  saveProfileJson: (suggestedName: string, text: string) => Promise<boolean>
 }
 
 function unchanged(state: AppState): AppState {
@@ -184,13 +193,16 @@ export async function applyAction(
   action: PanelAction,
   ctx: ActionContext,
 ): Promise<AppState> {
+  if (isProfileAction(action)) return applyProfileAction(state, action, ctx)
   switch (action.type) {
     case 'selectTab': return withTab(state, action.tab)
     case 'toggleIssue': return withToggledIssue(state, action.issueId)
     case 'toggleRule': return withToggledRule(state, action.ruleId)
     case 'selectProfile': {
       const profile = ctx.profileById(action.profileId)
-      return profile === null ? unchanged(state) : withProfile(state, profile)
+      if (profile === null) return unchanged(state)
+      ctx.profiles.saveActiveId(profile.id)
+      return withProfile(state, profile)
     }
     case 'validate': return validateDocument(state, ctx)
     case 'fixSafe': {

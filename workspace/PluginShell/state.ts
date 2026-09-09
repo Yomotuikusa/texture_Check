@@ -5,6 +5,8 @@ import type { Profile, RuleId } from '../Profile/types.ts'
 import type { ValidationResult } from '../Validation/types.ts'
 import type { AppState, TabId } from '../ViewModel/types.ts'
 
+export interface ProfileOption { id: string; displayName: string; builtin: boolean }
+
 function overridesCopy(overrides: ExportOverrides): ExportOverrides {
   return {
     size: overrides.size === null ? null : { ...overrides.size },
@@ -19,7 +21,7 @@ function initialOverrides(): ExportOverrides {
 /** 初回表示用の状態を作る。 */
 export function initialState(
   profile: Profile,
-  availableProfiles: { id: string; displayName: string }[],
+  availableProfiles: ProfileOption[],
 ): AppState {
   return {
     activeTab: 'check',
@@ -34,6 +36,9 @@ export function initialState(
     exportRootLabel: null,
     busy: null,
     lastExport: null,
+    draft: null,
+    draftOriginalId: null,
+    draftErrors: [],
   }
 }
 
@@ -105,16 +110,33 @@ export function withProfile(state: AppState, profile: Profile): AppState {
 }
 
 export function withToggledRule(state: AppState, ruleId: RuleId): AppState {
+  const current = state.profile.ruleSeverity[ruleId]
   return {
     ...state,
     profile: {
       ...state.profile,
-      enabledRules: {
-        ...state.profile.enabledRules,
-        [ruleId]: !state.profile.enabledRules[ruleId],
+      ruleSeverity: {
+        ...state.profile.ruleSeverity,
+        [ruleId]: current === 'off' ? 'error' : 'off',
       },
     },
     validation: null,
     plan: null,
   }
+}
+
+export function withDraft(
+  state: AppState,
+  draft: Profile | null,
+  originalId: string | null,
+): AppState {
+  return { ...state, draft, draftOriginalId: originalId, draftErrors: [] }
+}
+
+export function withDraftErrors(state: AppState, errors: string[]): AppState {
+  return { ...state, draftErrors: [...errors] }
+}
+
+export function withAvailableProfiles(state: AppState, options: ProfileOption[]): AppState {
+  return { ...state, availableProfiles: options.map((option) => ({ ...option })) }
 }

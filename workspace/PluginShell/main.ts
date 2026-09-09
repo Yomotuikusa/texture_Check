@@ -1,7 +1,14 @@
-import { listBuiltinProfiles } from '../Profile/index.ts'
+import type { Profile } from '../Profile/types.ts'
 import { renderPanel, parseAction, PANEL_CSS, type PanelAction } from '../PanelUI/index.ts'
 import { buildCheckView, buildExportView, buildSettingsView, type AppState } from '../ViewModel/index.ts'
-import { chooseExportRoot, loadExportRoot, type ExportRoot } from './uxpStorage.ts'
+import {
+  chooseExportRoot, loadExportRoot, panelStorage, type ExportRoot,
+} from './uxpStorage.ts'
+import {
+  allProfiles, loadActiveProfileId, loadUserProfiles, saveActiveProfileId, saveUserProfiles,
+} from './profileStore.ts'
+import { pickProfileJson, saveProfileJson } from './profileFiles.ts'
+import { profileOptions, resolveInputValue } from './profileActions.ts'
 import { createUxpPort } from './uxpPort.ts'
 import {
   initialState,
@@ -15,10 +22,12 @@ declare function require(moduleName: string): any
 const panelDocument = document
 const panelRoot = panelDocument.getElementById('gta-root') as HTMLElement
 const styleElement = panelDocument.getElementById('gta-style') as HTMLStyleElement
-const builtinProfiles = listBuiltinProfiles()
-let state: AppState = initialState(builtinProfiles[0], builtinProfiles)
+const defaultProfile = allProfiles([])[0]
+let userProfiles: Profile[] = []
+let state: AppState = initialState(defaultProfile, profileOptions(userProfiles))
 let exportRoot: ExportRoot | null = null
 let notificationSubscribed = false
+const storage = panelStorage()
 
 /**
  * innerHTML の再描画は `.tab-content` を含めてノードを丸ごと作り直すため、
@@ -85,7 +94,17 @@ const context: ActionContext = {
     state = withBusy(state, busy)
     render()
   },
-  profileById: (profileId) => builtinProfiles.find((profile) => profile.id === profileId) ?? null,
+  profileById: (profileId) => allProfiles(userProfiles).find((profile) => profile.id === profileId) ?? null,
+  profiles: {
+    list: () => [...userProfiles],
+    save: (profiles) => {
+      userProfiles = [...profiles]
+      saveUserProfiles(storage, userProfiles)
+    },
+    saveActiveId: (id) => saveActiveProfileId(storage, id),
+  },
+  pickProfileJson,
+  saveProfileJson,
 }
 
 function actionElement(target: EventTarget | null): HTMLElement | null {
@@ -94,14 +113,16 @@ function actionElement(target: EventTarget | null): HTMLElement | null {
     if (element.dataset.action !== undefined) return element
     element = element.parentElement
   }
-  if (target instanceof HTMLSelectElement) {
-    return target.selectedOptions[0] ?? null
+  const select = target as (HTMLElement & { selectedOptions?: ArrayLike<HTMLElement> }) | null
+  if (select?.tagName?.toUpperCase() === 'SELECT') {
+    return select.selectedOptions?.[0] ?? null
   }
   return null
 }
 
-async function dispatch(raw: string): Promise<void> {
-  const action: PanelAction | null = parseAction(raw)
+async function dispatch(raw: string, source: HTMLElement | null = null): Promise<void> {
+  const parsed: PanelAction | null = parseAction(raw)
+  const action = parsed === null || source === null ? parsed : resolveInputValue(parsed, source)
   if (action === null) return
   state = await applyAction(state, action, context)
   render()
@@ -110,7 +131,7 @@ async function dispatch(raw: string): Promise<void> {
 function handleEvent(event: Event): void {
   const element = actionElement(event.target)
   const raw = element?.dataset.action
-  if (raw !== undefined) void dispatch(raw)
+  if (raw !== undefined) void dispatch(raw, element)
 }
 
 async function refreshDocument(): Promise<void> {
@@ -129,6 +150,13 @@ function subscribeToDocumentChanges(): void {
 }
 
 async function start(): Promise<void> {
+  const loaded = loadUserProfiles(storage)
+  userProfiles = loaded.profiles
+  const profiles = allProfiles(userProfiles)
+  const activeId = loadActiveProfileId(storage)
+  const active = profiles.find((profile) => profile.id === activeId) ?? profiles[0]
+  state = initialState(active ?? defaultProfile, profileOptions(userProfiles))
+  if (loaded.errors.length > 0) notify(`プロファイルの読み込みに失敗しました: ${loaded.errors.join('; ')}`)
   styleElement.textContent = PANEL_CSS
   panelRoot.addEventListener('click', handleEvent)
   panelRoot.addEventListener('change', handleEvent)

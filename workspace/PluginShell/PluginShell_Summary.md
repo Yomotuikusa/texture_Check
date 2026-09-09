@@ -16,8 +16,12 @@ Photoshop の Imaging API に委譲する。
 - `uxpEncode.ts`: PNG は `png.ts` へ委譲し、JPEG は Photoshop UXP の `imaging` API へ
   RGB 3成分として渡してエンコードする。`stripAlpha` は RGBA の各画素から A を除き、
   `toBytes` は Imaging API の base64 文字列または `ArrayBuffer` を `Uint8Array` に変換する。
-- `state.ts`: `AppState` の不変な遷移関数。
-- `actions.ts`: `PanelAction` の実行、検証・Fix・Preview・Export の結線。
+- `state.ts`: `AppState` の不変な遷移関数。プロファイル一覧、下書き、下書きエラーの
+  遷移も提供し、ルールの重大度を閲覧用チェックボックスへ切り替える。
+- `actions.ts`: `PanelAction` の実行、検証・Fix・Preview・Export の結線。プロファイル操作は
+  `profileActions.ts` へ振り分ける。
+- `profileActions.ts`: プロファイルの複製・ユーザー定義編集・保存・削除、JSON 入出力、
+  下書き編集とフォーム要素値の解決。組み込み／ユーザーの一覧を `ProfileOption` へ変換する。
 - `uxpDocument.ts`: ドキュメント、レイヤー、チャンネル、ピクセルの UXP 読み書き。
   `DocumentMode` と `BitsPerChannelType` の enum 値は、AssetModel の `ColorMode` と
   `8 | 16 | 32` へ変換してスナップショットへ格納する。
@@ -31,11 +35,21 @@ Photoshop の Imaging API に委譲する。
   Node テストでは直接実行せず、JSON の検証は `profileStore.ts` で行う。
 - `uxpPort.ts`: 上記 UXP 実装と `PhotoshopPort` の組み立て。`encodeImage` は
   `uxpEncode.ts` に委譲し、旧 `encodePng` は公開しない。
-- `main.ts`: 起動、描画、イベント委譲、ダイアログ、通知購読。`render()` は `panelRoot.innerHTML`
-  を丸ごと差し替えるため、都度 `.tab-content` の `scrollTop` を退避・復元し、Issue の開閉など
-  内容量を変えない操作でパネルがトップへ戻らないようにしている。
+- `main.ts`: 起動、描画、イベント委譲、ダイアログ、通知購読。起動時にユーザープロファイルと
+  選択中 ID を復元し、プロファイル操作用のストア／JSON ファイル API を `ActionContext` に渡す。
+  `render()` は `panelRoot.innerHTML` を丸ごと差し替えるため、都度 `.tab-content` の
+  `scrollTop` を退避・復元し、Issue の開閉など内容量を変えない操作でパネルがトップへ戻らない
+  ようにしている。
 - `build.mjs`: 型除去、ESM から classic script への変換、単一 `plugin.js` への束ね、manifest/HTML の出力。
 - `tests/`: manifest、PNG、状態、アクション、ビルドの機械検証。
+
+## 公開インターフェイス
+
+`state.ts` は `ProfileOption`、`initialState`、プロファイル／下書き用の不変遷移関数を公開する。
+`actions.ts` は `ActionContext` と `applyAction` を公開し、`profileActions.ts` は
+`ProfileAction`、`isProfileAction`、`applyProfileAction`、`profileOptions`、
+`resolveInputValue` を公開する。`ActionContext` は `profileStore.ts` と `profileFiles.ts` の
+UXP 依存を PluginShell のアクションへ注入する。
 
 ## PhotoshopPort と UXP API の対応
 

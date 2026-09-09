@@ -109,3 +109,17 @@ test('provides embeddable CSS with all status tones', () => {
   for (const tone of ['tone-pass', 'tone-warn', 'tone-error', 'tone-info']) assert.match(PANEL_CSS, new RegExp(`\\.${tone}\\b`))
   assert.doesNotMatch(PANEL_CSS, /<\/style>/i)
 })
+
+test('provides a fixed panel layout with a scrollable tab body', () => {
+  assert.match(PANEL_CSS, /html, body\s*\{[^}]*height:\s*100%/s)
+  assert.match(PANEL_CSS, /html, body\s*\{[^}]*margin:\s*0/s)
+  assert.match(PANEL_CSS, /\.panel\s*\{[^}]*display:\s*flex/s)
+  assert.match(PANEL_CSS, /\.panel\s*\{[^}]*flex-direction:\s*column/s)
+  assert.match(PANEL_CSS, /\.panel\s*\{[^}]*height:\s*100%/s)
+  assert.match(PANEL_CSS, /\.panel\s*\{[^}]*box-sizing:\s*border-box/s)
+  assert.match(PANEL_CSS, /\.tabs\s*\{[^}]*flex:\s*0 0 auto/s)
+  assert.match(PANEL_CSS, /\.tab-content\s*\{[^}]*flex:\s*1 1 auto/s)
+  assert.match(PANEL_CSS, /\.tab-content\s*\{[^}]*overflow-y:\s*auto/s)
+  assert.match(PANEL_CSS, /\.tab-content\s*\{[^}]*overflow-x:\s*hidden/s)
+  assert.match(PANEL_CSS, /\.tab-content\s*\{[^}]*min-height:\s*0/s)
+})

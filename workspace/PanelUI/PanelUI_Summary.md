@@ -9,7 +9,7 @@ ViewModel から Photoshop UXP パネル用の HTML 文字列と CSS を作る�
 
 - `escape.ts`: HTML テキスト・属性値をエスケープする。
 - `actions.ts`: `data-action` に格納する PanelAction の JSON 直列化と安全な復元を行う。
-- `style.ts`: ダークで縦長のパネル用 CSS を提供する。
+- `style.ts`: ダークで縦長のパネル用 CSS を提供する。ホストの高さに合わせた flex レイアウトを組み、タブバーを固定表示したまま `.tab-content` のみ縦スクロールさせる。
 - `check.ts`: CHECK ViewModel の概要、Issue アコーディオン、Fix 操作を描画する。
 - `export.ts`: EXPORT ViewModel の出力項目、Packing、進捗、結果を描画する。
 - `settings.ts`: SETTINGS ViewModel の Profile 選択、ルール、設定概要を描画する。
@@ -34,3 +34,9 @@ Profile 切替は option の `data-action` を対象にする。空状態の画�
 
 ViewModel/types.ts の3タブ ViewModel と Profile/types.ts の RuleId を読み取り、HTML 文字列だけを
 返す。010 が CSS を `<style>` に、HTML を `innerHTML` に流し込み、イベントを購読する。
+
+## スクロールレイアウト
+
+`style.ts` は `html, body` と `.panel` を高さ 100% にし、`.panel` を縦方向の flex コンテナとして
+構成する。`.tabs` は縮まず常に表示され、`.tab-content` が残りの高さを使って縦方向にスクロールする。
+`min-height: 0` により、項目数の多いタブでもホストの固定高さから内容がはみ出さない。

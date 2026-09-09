@@ -43,6 +43,11 @@ function lastExportLines(lastExport: AppState['lastExport']): string[] {
   return lines
 }
 
+function lastExportFailures(lastExport: AppState['lastExport']): ExportViewModel['lastExportFailures'] {
+  if (lastExport === null) return []
+  return lastExport.failures.map((failure) => ({ ...failure }))
+}
+
 export function buildExportView(state: AppState): ExportViewModel {
   const snapshot = state.snapshot
   const plan = state.plan
@@ -67,5 +72,6 @@ export function buildExportView(state: AppState): ExportViewModel {
       && hasPlanItems && rootChosen && notBusy,
     progress: state.busy === null ? null : { ...state.busy },
     lastExportLines: lastExportLines(state.lastExport),
+    lastExportFailures: lastExportFailures(state.lastExport),
   }
 }

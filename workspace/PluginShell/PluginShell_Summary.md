@@ -17,9 +17,11 @@ Photoshop の Imaging API に委譲する。
   RGB 3成分として渡してエンコードする。`stripAlpha` は RGBA の各画素から A を除き、
   `toBytes` は Imaging API の base64 文字列または `ArrayBuffer` を `Uint8Array` に変換する。
 - `state.ts`: `AppState` の不変な遷移関数。プロファイル一覧、下書き、下書きエラーの
-  遷移も提供し、ルールの重大度を閲覧用チェックボックスへ切り替える。
-- `actions.ts`: `PanelAction` の実行、検証・Fix・Preview・Export の結線。プロファイル操作は
-  `profileActions.ts` へ振り分ける。
+  遷移も提供し、ルールの重大度を閲覧用チェックボックスへ切り替える。直近の書き出し結果は
+  成功ファイルと項目別失敗理由の配列をコピーして保持する。
+- `actions.ts`: `PanelAction` の実行、検証・Fix・Preview・Export の結線。Export は項目別の
+  失敗理由を順序どおりに状態へ保存し、特殊な export root 通知を優先しつつ通常の失敗理由を通知する。
+  プロファイル操作は `profileActions.ts` へ振り分ける。
 - `profileActions.ts`: プロファイルの複製・ユーザー定義編集・保存・削除、JSON 入出力、
   下書き編集とフォーム要素値の解決。組み込み／ユーザーの一覧を `ProfileOption` へ変換する。
 - `uxpDocument.ts`: ドキュメント、レイヤー、チャンネル、ピクセルの UXP 読み書き。
@@ -41,7 +43,7 @@ Photoshop の Imaging API に委譲する。
   `scrollTop` を退避・復元し、Issue の開閉など内容量を変えない操作でパネルがトップへ戻らない
   ようにしている。
 - `build.mjs`: 型除去、ESM から classic script への変換、単一 `plugin.js` への束ね、manifest/HTML の出力。
-- `tests/`: manifest、PNG、状態、アクション、ビルドの機械検証。
+- `tests/`: manifest、PNG、状態、アクション、Export outcome、ビルドの機械検証。
 
 ## 公開インターフェイス
 

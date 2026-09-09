@@ -157,17 +157,26 @@ async function exportNow(state: AppState, ctx: ActionContext): Promise<AppState>
   }
   try {
     const outcomes = await exportPlan(ctx.port, plan, progress)
+    const failures = outcomes
+      .filter((outcome) => !outcome.ok)
+      .map((outcome) => ({
+        relativePath: outcome.relativePath,
+        message: outcome.error ?? '不明なエラー',
+      }))
     const expired = outcomes.find((outcome) => outcome.error?.startsWith('ExportRootExpired'))
     if (expired !== undefined) {
       ctx.clearExportRoot()
       ctx.notify('Export root has expired. Please choose the export root again.')
     } else if (outcomes.some((outcome) => outcome.error?.startsWith('ExportRootMissing'))) {
       ctx.notify('Choose an export root before exporting.')
+    } else if (failures.length > 0) {
+      ctx.notify(`書き出しに失敗しました: ${failures[0].message}`)
     }
     const last = {
       ok: outcomes.filter((outcome) => outcome.ok).length,
       failed: outcomes.filter((outcome) => !outcome.ok).length,
       files: outcomes.filter((outcome) => outcome.ok).map((outcome) => outcome.relativePath),
+      failures,
     }
     const next = expired === undefined ? state : withExportRoot(state, null)
     return withBusy(withLastExport(next, last), null)
@@ -183,6 +192,7 @@ async function exportNow(state: AppState, ctx: ActionContext): Promise<AppState>
       ok: 0,
       failed: Math.max(1, plan.items.length),
       files: [],
+      failures: [{ relativePath: '', message: errorMessage(error) }],
     }), null)
   }
 }

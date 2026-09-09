@@ -6,6 +6,12 @@ import type { Issue, Severity, ValidationResult } from '../Validation/types.ts'
 export type TabId = 'check' | 'export' | 'settings'
 export type Tone = 'pass' | 'warn' | 'error' | 'info'
 
+export interface ExportFailureVM {
+  /** 失敗した項目の相対パス。項目を特定できない全体失敗なら空文字 */
+  relativePath: string
+  message: string
+}
+
 export interface AppState {
   activeTab: TabId
   profile: Profile
@@ -19,7 +25,13 @@ export interface AppState {
   expandedIssueIds: string[]
   exportRootLabel: string | null
   busy: { label: string; done: number; total: number } | null
-  lastExport: { ok: number; failed: number; files: string[] } | null
+  lastExport: {
+    ok: number
+    failed: number
+    files: string[]
+    /** plan.items と同じ順序。失敗が無ければ空配列 */
+    failures: ExportFailureVM[]
+  } | null
   /** 編集中の下書き。null なら閲覧モード */
   draft: Profile | null
   /** 複製して編集を始めた場合は null、既存ユーザープロファイルの編集なら元の id */
@@ -83,6 +95,8 @@ export interface ExportViewModel {
   exportEnabled: boolean
   progress: { label: string; done: number; total: number } | null
   lastExportLines: string[]
+  /** 直近の書き出しで失敗した項目。未実行・全件成功なら空配列 */
+  lastExportFailures: ExportFailureVM[]
 }
 
 export interface RuleToggleVM {

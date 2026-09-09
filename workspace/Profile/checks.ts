@@ -1,12 +1,8 @@
 import { normalizeMapName } from './normalize.ts'
-import type { MapKind, RuleId } from './types.ts'
+import type { MapKind } from './types.ts'
 
 const MAP_KINDS: readonly MapKind[] = [
   'BaseColor', 'Normal', 'Roughness', 'Metallic', 'AO', 'Emissive', 'Opacity',
-]
-const RULE_IDS: readonly RuleId[] = [
-  'resolution', 'powerOfTwo', 'documentFormat', 'assetNaming',
-  'layerNaming', 'requiredMaps', 'outputAlpha', 'documentAlphaChannels',
 ]
 const EXTRACT_MODES = ['luminance', 'red'] as const
 const ALPHA_POLICIES = ['forbidden', 'allowed', 'required'] as const
@@ -32,31 +28,6 @@ function checkMapList(p: Record<string, unknown>, key: 'requiredMaps' | 'optiona
     if (!isMapKind(map)) errors.push(`${key} contains unknown map ${describe(map)}`)
     if (seen.has(map)) errors.push(`${key} contains duplicate map ${describe(map)}`)
     seen.add(map)
-  }
-  return errors
-}
-
-export function checkSizes(p: Record<string, unknown>): string[] {
-  const errors: string[] = []
-  const max = p.maxSize
-  const min = p.minSize
-  for (const [key, value] of [['maxSize', max], ['minSize', min]] as const) {
-    if (typeof value !== 'number' || !Number.isInteger(value) || value <= 0) {
-      errors.push(`${key} must be a positive integer`)
-    }
-  }
-  if (typeof max === 'number' && typeof min === 'number' && max < min) {
-    errors.push('maxSize must be greater than or equal to minSize')
-  }
-  if (typeof p.requirePowerOfTwo !== 'boolean') {
-    errors.push('requirePowerOfTwo must be a boolean')
-  } else if (p.requirePowerOfTwo && typeof max === 'number' && Number.isInteger(max)
-    && max > 0 && !Number.isInteger(Math.log2(max))) {
-    errors.push('maxSize must be a power of two when requirePowerOfTwo is true')
-  }
-  if (p.powerOfTwoRounding !== 'down' && p.powerOfTwoRounding !== 'up'
-    && p.powerOfTwoRounding !== 'nearest') {
-    errors.push('powerOfTwoRounding must be down, up, or nearest')
   }
   return errors
 }
@@ -190,7 +161,13 @@ export function checkNamingAndExport(p: Record<string, unknown>): string[] {
     errors.push('export must be an object')
     return errors
   }
-  if (p.export.format !== 'png') errors.push('export.format must be png')
+  if (p.export.format !== 'png' && p.export.format !== 'jpeg') {
+    errors.push('export.format must be png or jpeg')
+  }
+  if (typeof p.export.jpegQuality !== 'number' || !Number.isInteger(p.export.jpegQuality)
+    || p.export.jpegQuality < 1 || p.export.jpegQuality > 100) {
+    errors.push('export.jpegQuality must be an integer from 1 to 100')
+  }
   if (typeof p.export.relativePath !== 'string') {
     errors.push('export.relativePath must be a string')
   } else if (p.export.relativePath.startsWith('/') || p.export.relativePath.endsWith('/')
@@ -209,19 +186,8 @@ export function checkNamingAndExport(p: Record<string, unknown>): string[] {
       errors.push(`alphaPolicy.${key} is invalid`)
     }
   }
-  return errors
-}
-
-export function checkRules(p: Record<string, unknown>): string[] {
-  if (!isRecord(p.enabledRules)) return ['enabledRules must be an object']
-  const errors: string[] = []
-  const known = new Set<string>(RULE_IDS)
-  for (const [key, value] of Object.entries(p.enabledRules)) {
-    if (!known.has(key)) errors.push(`enabledRules contains unknown rule ${key}`)
-    if (typeof value !== 'boolean') errors.push(`enabledRules.${key} must be a boolean`)
-  }
-  for (const key of RULE_IDS) if (!Object.hasOwn(p.enabledRules, key)) {
-    errors.push(`enabledRules is missing rule ${key}`)
+  if (p.export.overwritePolicy !== 'overwrite' && p.export.overwritePolicy !== 'skip') {
+    errors.push('export.overwritePolicy must be overwrite or skip')
   }
   return errors
 }

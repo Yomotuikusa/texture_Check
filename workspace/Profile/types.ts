@@ -5,6 +5,10 @@ export type RuleId =
   | 'resolution' | 'powerOfTwo' | 'documentFormat' | 'assetNaming'
   | 'layerNaming' | 'requiredMaps' | 'outputAlpha' | 'documentAlphaChannels'
 
+export type RuleSeverity = 'error' | 'warning' | 'off'
+export type ExportFormat = 'png' | 'jpeg'
+export type OverwritePolicy = 'overwrite' | 'skip'
+
 export type ExtractMode = 'luminance' | 'red'
 
 /** パッキング1チャンネル分の入力。 */
@@ -33,8 +37,14 @@ export interface Profile {
   displayName: string
   maxSize: number
   minSize: number
+  /** null なら列挙しない(範囲のみ)。非 null なら各辺がこの中のいずれかであることを要求する。昇順・重複なし */
+  allowedSizes: number[] | null
   requirePowerOfTwo: boolean
   powerOfTwoRounding: 'down' | 'up' | 'nearest'
+  /** true なら width === height を要求する */
+  requireSquare: boolean
+  /** documentFormat ルールが期待するドキュメントのビット深度 */
+  bitsPerChannel: 8 | 16
   requiredMaps: MapKind[]
   optionalMaps: MapKind[]
   /** normalizeMapName() を通した形のキー -> MapKind */
@@ -50,13 +60,18 @@ export interface Profile {
     textureNames: Record<string, string>
   }
   export: {
-    format: 'png'
+    format: ExportFormat
+    /** 1〜100 の整数。format が png のときも保持する(切り替え時に値を失わないため) */
+    jpegQuality: number
     /** Export ルートからの相対サブパス。先頭・末尾に '/' を付けない。空文字可 */
     relativePath: string
     /** outputKey -> カラースペース */
     colorSpace: Record<string, 'sRGB' | 'linear'>
+    /** 既存ファイルがあるとき: overwrite は上書き、skip は書き出し対象から除外 */
+    overwritePolicy: OverwritePolicy
   }
   packing: PackingRecipe[]
   outputs: OutputDef[]
-  enabledRules: Record<RuleId, boolean>
+  /** 値はルールに適用する重大度の上限 */
+  ruleSeverity: Record<RuleId, RuleSeverity>
 }

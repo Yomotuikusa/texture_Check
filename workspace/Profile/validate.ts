@@ -1,4 +1,6 @@
-import { checkMaps, checkNamingAndExport, checkOutputs, checkRules, checkSizes } from './checks.ts'
+import { checkMaps, checkNamingAndExport, checkOutputs } from './checks.ts'
+import { checkRules } from './ruleChecks.ts'
+import { checkSizes } from './sizeChecks.ts'
 import type { Profile } from './types.ts'
 
 export type ProfileResult =
@@ -6,10 +8,11 @@ export type ProfileResult =
   | { ok: false; errors: string[] }
 
 const PROFILE_KEYS = [
-  'id', 'displayName', 'maxSize', 'minSize', 'requirePowerOfTwo',
+  'id', 'displayName', 'maxSize', 'minSize', 'allowedSizes', 'requirePowerOfTwo',
+  'requireSquare', 'bitsPerChannel',
   'powerOfTwoRounding', 'requiredMaps', 'optionalMaps', 'mapAliases',
   'normalFormat', 'alphaPolicy', 'naming', 'export', 'packing', 'outputs',
-  'enabledRules',
+  'ruleSeverity',
 ] as const
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -24,6 +27,9 @@ function checkScalarFields(p: Record<string, unknown>): string[] {
   }
   if (p.normalFormat !== 'DirectX' && p.normalFormat !== 'OpenGL') {
     errors.push('normalFormat must be DirectX or OpenGL')
+  }
+  if (p.bitsPerChannel !== 8 && p.bitsPerChannel !== 16) {
+    errors.push('bitsPerChannel must be 8 or 16')
   }
   return errors
 }

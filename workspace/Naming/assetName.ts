@@ -20,16 +20,31 @@ function isWorkingToken(token: string): boolean {
     || NUMBER_TOKEN.test(normalized)
 }
 
-function normalizedTokens(name: string): string[] {
+type NormalizedName = {
+  tokens: string[]
+  originalCount: number
+  removedIndices: number[]
+}
+
+function normalizedName(name: string): NormalizedName {
   let normalized = name.replace(/[\s\-.]+/g, '_')
   normalized = normalized.replace(/[^A-Za-z0-9_]/g, '')
   normalized = normalized.replace(/_+/g, '_').replace(/^_+|_+$/g, '')
-  if (normalized === '') return []
+  if (normalized === '') {
+    return { tokens: [], originalCount: 0, removedIndices: [] }
+  }
 
   const tokens = normalized.split('_')
+  const removedIndices = tokens.flatMap((token, index) => (
+    isWorkingToken(token) ? [index] : []
+  ))
   const kept = tokens.filter((token) => !isWorkingToken(token))
   const source = kept.length === 0 ? tokens : kept
-  return source.map(toPascalToken)
+  return {
+    tokens: source.map(toPascalToken),
+    originalCount: tokens.length,
+    removedIndices: kept.length === 0 ? [] : removedIndices,
+  }
 }
 
 function toPascalToken(token: string): string {
@@ -55,16 +70,21 @@ export function checkAssetName(name: string, pattern: string): AssetNameProblem[
 
 /** Normalize an asset name and report missing pattern tokens when it is short. */
 export function suggestAssetName(name: string, pattern: string): NameSuggestion {
-  const tokens = normalizedTokens(name)
+  const normalized = normalizedName(name)
+  const tokens = normalized.tokens
   const tokenNames = templateTokens(pattern)
   const partial = tokens.join('_')
   const missingCount = tokenNames.length - tokens.length
 
   if (missingCount > 0) {
+    const missingTokens = normalized.removedIndices.length > 0
+      && normalized.originalCount === tokenNames.length
+      ? normalized.removedIndices.map((index) => tokenNames[index])
+      : tokenNames.slice(-missingCount)
     return {
       kind: 'incomplete',
       partial,
-      missingTokens: tokenNames.slice(-missingCount),
+      missingTokens,
     }
   }
   return { kind: 'confident', name: partial }

@@ -1,5 +1,6 @@
 import type { ColorMode, DocumentSnapshot, LayerGroupInfo } from '../AssetModel/types.ts'
 import type { SourceImage } from '../Packing/types.ts'
+import { pixelData, toSourceImage } from './uxpPixels.ts'
 
 declare function require(moduleName: string): any
 
@@ -171,28 +172,17 @@ export async function readGroupPixels(
   if (document === null) throw new Error('No Photoshop document is open')
   const layer = findLayer(document, groupId)
   if (layer === null || !groupKind(layer, constants)) throw new Error(`Layer group not found: ${groupId}`)
-  let imageData: any = null
+  const result = await imaging.getPixels({
+    documentID: document.id,
+    layerID: layer.id,
+    targetSize,
+    applyAlpha: false,
+  })
+  const data = pixelData(result)
   try {
-    imageData = await imaging.getPixels({
-      document,
-      layer,
-      targetSize,
-      applyAlpha: false,
-    })
-    const components = Number(imageData.components)
-    if (components !== 1 && components !== 3 && components !== 4) {
-      throw new Error(`Unsupported Photoshop pixel components: ${components}`)
-    }
-    const raw = imageData.imageData ?? imageData.data
-    const data = new Uint8Array(raw)
-    return {
-      width: Number(imageData.width ?? targetSize.width),
-      height: Number(imageData.height ?? targetSize.height),
-      components,
-      data,
-    }
+    return await toSourceImage(data, targetSize)
   } finally {
-    imageData?.dispose?.()
+    data.dispose?.()
   }
 }
 
@@ -236,35 +226,40 @@ export async function flipGreenChannel(groupId: number): Promise<void> {
     if (document === null) throw new Error('No Photoshop document is open')
     const layer = findLayer(document, groupId)
     if (layer === null || !groupKind(layer, constants)) throw new Error(`Layer group not found: ${groupId}`)
-    let source: any = null
     let output: any = null
+    const result = await imaging.getPixels({
+      documentID: document.id,
+      layerID: layer.id,
+      applyAlpha: false,
+    })
+    const data = pixelData(result)
     try {
-      source = await imaging.getPixels({ document, layer, applyAlpha: false })
-      const components = Number(source.components)
-      if (components !== 3 && components !== 4) return
-      const data = new Uint8Array(source.imageData ?? source.data)
-      for (let offset = 1; offset < data.length; offset += components) data[offset] = 255 - data[offset]
-      output = await imaging.createImageDataFromBuffer(data.buffer, {
-        width: Number(source.width),
-        height: Number(source.height),
-        components,
+      const image = await toSourceImage(data)
+      if (image.components !== 3 && image.components !== 4) return
+      for (let offset = 1; offset < image.data.length; offset += image.components) {
+        image.data[offset] = 255 - image.data[offset]
+      }
+      output = await imaging.createImageDataFromBuffer(image.data.buffer as ArrayBuffer, {
+        width: image.width,
+        height: image.height,
+        components: image.components,
         chunky: true,
-        colorSpace: source.colorSpace,
+        colorSpace: data.colorSpace,
       })
       await imaging.putPixels({
-        document,
-        layer,
+        documentID: document.id,
+        layerID: layer.id,
         imageData: output,
-        targetBounds: source.bounds ?? {
+        targetBounds: (result as any).sourceBounds ?? {
           left: 0,
           top: 0,
-          right: Number(source.width),
-          bottom: Number(source.height),
+          right: image.width,
+          bottom: image.height,
         },
       })
     } finally {
       output?.dispose?.()
-      source?.dispose?.()
+      data.dispose?.()
     }
   })
 }

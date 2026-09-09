@@ -27,6 +27,8 @@ Photoshop の Imaging API に委譲する。
 - `uxpDocument.ts`: ドキュメント、レイヤー、チャンネル、ピクセルの UXP 読み書き。
   `DocumentMode` と `BitsPerChannelType` の enum 値は、AssetModel の `ColorMode` と
   `8 | 16 | 32` へ変換してスナップショットへ格納する。
+- `uxpPixels.ts`: `imaging.getPixels()` の戻り値から `PhotoshopImageData` 本体を取り出し、
+  chunky なバイト列を `SourceImage` へ正規化する純粋関数。成分、サイズ、バッファ長を検証する。
 - `uxpFiles.ts`: persistent token ルート配下の列挙とバイナリ書き込み。解決後のファイル操作も
   token 失効エラーへ正規化する。
 - `uxpStorage.ts`: フォルダ選択、token の保存・復元、相対フォルダ解決。`panelStorage()` は
@@ -60,8 +62,8 @@ UXP 依存を PluginShell のアクションへ注入する。
   `Entry.getMetadata()` を使う。保存済み判定は `document.path` の有無で行い、ネイティブの
   POSIX/Windowsドライブ/UNC パスは各要素を URL エンコードして file URL に変換する
   （既存の file URL も再エンコードして `#` や `?` をパスとして保持する）。
-- `readGroupPixels`: `imaging.getPixels({ document, layer, targetSize, applyAlpha: false })`。
-  戻り値の実際の `components` を保持し、`dispose()` を必ず呼ぶ。
+- `readGroupPixels`: `imaging.getPixels({ documentID, layerID, targetSize, applyAlpha: false })`。
+  戻り値の `imageData` 本体を `uxpPixels.ts` で `SourceImage` へ正規化し、`dispose()` を必ず呼ぶ。
 - `encodeImage` (PNG): `png.ts` の自前エンコーダ。imaging は呼ばない。
 - `encodeImage` (JPEG): `stripAlpha` で RGB interleave に変換し、
   `imaging.createImageDataFromBuffer(buffer, { width, height, components: 3,
@@ -79,8 +81,9 @@ UXP 依存を PluginShell のアクションへ注入する。
 - `createLayerGroup`: `core.executeAsModal()` 内で `document.createLayerGroup({ name })` を呼び、
   指定名の空グループを最上位に作成する。
 - `deleteAlphaChannel`: `core.executeAsModal()` 内で対象 `Channel.remove()` を呼ぶ。
-- `flipGreenChannel`: `core.executeAsModal()` 内で `imaging.getPixels()`、緑値の反転、
-  `imaging.createImageDataFromBuffer()`、`imaging.putPixels()` を行い、両 ImageData を解放する。
+- `flipGreenChannel`: `core.executeAsModal()` 内で ID 指定の `imaging.getPixels()`、緑値の反転、
+  `imaging.createImageDataFromBuffer()`、ID と `sourceBounds` 指定の `imaging.putPixels()` を行い、
+  読み取り・書き戻し両方の ImageData を解放する。
 - 破壊的 Fix の確認ダイアログは `main.ts` でメッセージを `textContent` に設定し、DOM API で
   ボタンを構築する。通知は `core.showAlert({ message })` を使う。
 

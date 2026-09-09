@@ -22,8 +22,12 @@ export const ALL_RULES: { id: RuleId; run: Rule }[] = [
 export function validate(input: ValidationInput): ValidationResult {
   const issues: Issue[] = []
   for (const rule of ALL_RULES) {
-    if (!input.profile.enabledRules[rule.id]) continue
-    issues.push(...rule.run(input))
+    const severity = input.profile.ruleSeverity[rule.id]
+    if (severity === 'off') continue
+    issues.push(...rule.run(input).map((issue) => {
+      if (severity !== 'warning' || issue.severity !== 'error') return issue
+      return { ...issue, severity: 'warning' as const, blocksExport: false }
+    }))
   }
   return {
     issues,

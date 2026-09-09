@@ -1,6 +1,6 @@
 import { getBuiltinProfile } from '../../Profile/index.ts'
 import type { DocumentSnapshot, LayerGroupInfo, TextureSet } from '../../AssetModel/index.ts'
-import type { Profile } from '../../Profile/types.ts'
+import type { Profile, RuleSeverity } from '../../Profile/types.ts'
 
 export function group(
   name: string,
@@ -45,7 +45,7 @@ export function profile(overrides: Partial<Profile> = {}): Profile {
   return { ...getBuiltinProfile('UE5_Default')!, ...overrides }
 }
 
-export function allRules(value: boolean): Profile['enabledRules'] {
+export function allRules(value: RuleSeverity): Profile['ruleSeverity'] {
   return {
     resolution: value,
     powerOfTwo: value,

@@ -33,6 +33,7 @@ export function exportView(overrides: Partial<ExportViewModel> = {}): ExportView
     exportEnabled: false,
     progress: null,
     lastExportLines: [],
+    lastExportFailures: [],
     ...overrides,
   }
 }

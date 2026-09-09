@@ -84,11 +84,15 @@ test('renders EXPORT destination, controls, rows, packing, progress, and history
     ] }],
     blockedMessage: 'blocked', progress: { label: 'Exporting', done: 2, total: 4 },
     lastExportLines: ['done line', 'second line'],
+    lastExportFailures: [{ relativePath: 'Textures/fail.png', message: 'boom' }],
   }))
   assert.match(html, new RegExp(actionText({ type: 'chooseExportRoot' })))
   assert.match(html, new RegExp(actionText({ type: 'previewExport' })))
   assert.match(html, new RegExp(actionText({ type: 'runExport' })))
-  for (const text of ['Exports', 'bc.png', '2 × 2', '新規', 'packed.png', 'tone-warn', 'two', 'three', 'AO', 'not found', 'rough', 'green', 'blue', 'alpha', '2 / 4', 'done line', 'second line']) assert.match(html, new RegExp(text))
+  for (const text of ['Exports', 'bc.png', '2 × 2', '新規', 'packed.png', 'tone-warn', 'two', 'three', 'AO', 'not found', 'rough', 'green', 'blue', 'alpha', '2 / 4', 'done line', 'second line', 'Textures/fail.png: boom']) assert.match(html, new RegExp(text))
+  assert.ok(html.indexOf('<p class="meta">done line</p>') < html.indexOf('<p class="tone-error">Textures/fail.png: boom</p>'))
+  assert.doesNotMatch(renderExportTab(exportView()), /class="last-export"/)
+  assert.match(renderExportTab(exportView({ lastExportFailures: [{ relativePath: '', message: '<script>alert(1)</script>' }] })), /<p class="tone-error">&lt;script&gt;alert\(1\)&lt;\/script&gt;<\/p>/)
   assert.match(renderExportTab(exportView({ exportEnabled: false })), /class="export-button"[^>]*disabled/)
 })
 

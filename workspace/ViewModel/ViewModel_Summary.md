@@ -8,12 +8,12 @@
 ## ファイル一覧と役割
 
 - `types.ts`: AppState と3タブの ViewModel 公開型を定義する。AppState は builtin プロファイル一覧と
-  draft、draftOriginalId、draftErrors を保持し、RuleToggleVM は severity と enabled を持つ。
+  draft、draftOriginalId、draftErrors を保持し、直近の書き出し結果には項目別の失敗理由も保持する。
   FieldVM、ProfileEditViewModel、PackingEditVM などの編集フォーム型と SettingsViewModel.edit も定義する。
 - `badge.ts`: Tone と Severity を表示バッジへ変換する。
 - `format.ts`: 送出先と packing channel の共通表示を整形する。
 - `check.ts`: 検証結果、マップ行、Issue、Fix、活性条件から CHECK を組み立てる。`manual` Fix は実行用 Fix から除外して指示文へ変換し、残った Fix の元添字を保持する。ドキュメント未オープン時は Issue と安全な Fix を表示・活性化しない。
-- `export.ts`: ExportPlan の項目、packing、進捗、直近結果から EXPORT を組み立てる。
+- `export.ts`: ExportPlan の項目、packing、進捗、直近結果（項目別の失敗理由を含む）から EXPORT を組み立てる。
 - `settings.ts`: Profile、ルール設定、packing、送出先から SETTINGS を組み立てる。
 - `profileEdit.ts`: draft の一般設定、マップ、ルール、出力、別名と packing を、PanelUI が
   均一に描画できる編集フォームの FieldVM へ変換する。DraftField の識別子は

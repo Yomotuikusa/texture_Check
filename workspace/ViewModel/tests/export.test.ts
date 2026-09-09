@@ -44,13 +44,21 @@ test('count, blocked state, actions, progress, and last export are mapped', () =
   assert.deepEqual(busy.progress, { label: '書き出し中', done: 2, total: 3 })
 
   assert.deepEqual(buildExportView(state()).lastExportLines, [])
-  const successful = buildExportView(state({ lastExport: { ok: 3, failed: 0, files: ['a.png'] } }))
+  assert.deepEqual(buildExportView(state()).lastExportFailures, [])
+  const successful = buildExportView(state({ lastExport: { ok: 3, failed: 0, files: ['a.png'], failures: [] } }))
   assert.deepEqual(successful.lastExportLines, ['3 件を書き出しました', 'a.png'])
 
-  const result = buildExportView(state({ lastExport: { ok: 3, failed: 1, files: ['a.png'] } }))
+  const result = buildExportView(state({ lastExport: { ok: 3, failed: 1, files: ['a.png'], failures: [] } }))
   assert.equal(result.lastExportLines[0], '3 件を書き出しました')
   assert.ok(result.lastExportLines.includes('a.png'))
   assert.ok(result.lastExportLines.some((line) => line.includes('1') && line.includes('失敗')))
+
+  const failures = [{ relativePath: 'Textures/A.png', message: 'boom' }, { relativePath: '', message: '全体失敗' }]
+  const withFailures = buildExportView(state({ lastExport: {
+    ok: 0, failed: 2, files: [], failures,
+  } }))
+  assert.deepEqual(withFailures.lastExportFailures, failures)
+  assert.notEqual(withFailures.lastExportFailures[0], failures[0])
 })
 
 test('export rows format size, color space, status, resize, and substitutions', () => {

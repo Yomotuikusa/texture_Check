@@ -13,9 +13,9 @@ export const requiredMapsRule: Rule = ({ textureSet, profile }) => {
       target: map,
       blocksExport: false,
       fixes: [{
-        kind: 'manual' as const,
+        kind: 'createLayerGroup' as const,
         label: `${map} を追加`,
-        instruction: `${map} に対応するレイヤーグループを追加して解決可能な名前にしてください。`,
+        groupName: map,
       }],
     })
   }

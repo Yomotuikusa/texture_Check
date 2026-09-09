@@ -34,7 +34,7 @@
 | `resolution` | 上限超過: warning / false、下限未満: error / true | `exportResize`（上限クランプ）、`manual`（下限） |
 | `powerOfTwo` | warning / false | `exportResize`（指定モードで丸め、maxSize でクランプ） |
 | `documentFormat` | 色モード: error / true、bit depth: warning / false | 色モードのみ `manual` |
-| `requiredMaps` | error / false | 不足マップごとに `manual` |
+| `requiredMaps` | error / false | 不足マップごとに `createLayerGroup`（`groupName` はマップ名） |
 | `assetNaming` | warning / false | 正規化候補があれば `exportRename`、不足トークンがあれば `manual` |
 | `layerNaming` | 名前ずれ: warning / false、重複: error / false、未一致: info / false | `renameLayerGroup`、重複には `manual`、未一致にはなし |
 | `outputAlpha` | forbidden 違反: warning / false、required 違反: error / false | 違反ごとに `manual` |

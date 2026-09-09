@@ -67,7 +67,6 @@ export function applyPackingEdit(draft: Profile, rest: string, value: string): D
         kind: 'map', map: 'BaseColor', extract: 'luminance', invert: false, fallback: 0,
       })
     }
-    if (current?.kind === 'constant') return replaceChannel(draft, index, channel, current)
     return replaceChannel(draft, index, channel, { kind: 'constant', value: 0 })
   }
 

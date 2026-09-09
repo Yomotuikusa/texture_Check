@@ -102,6 +102,9 @@ test('packing fields update channels and enforce source kinds', () => {
   const value = applyDraftEdit(constant.draft, 'packing.0.b.value', '128')
   assert.equal(value.error, null)
   assert.deepEqual(value.draft.packing[0].b, { kind: 'constant', value: 128 })
+  const reset = applyDraftEdit(value.draft, 'packing.0.b.kind', 'constant')
+  assert.equal(reset.error, null)
+  assert.deepEqual(reset.draft.packing[0].b, { kind: 'constant', value: 0 })
   assert.equal(applyDraftEdit(constant.draft, 'packing.0.b.map', 'AO').error, 'channel b is not a map source')
   succeeds('packing.0.a.kind', 'none', (next) => assert.equal(next.packing[0].a, null))
   succeeds('packing.0.a.kind', 'map', (next) => assert.deepEqual(next.packing[0].a, {

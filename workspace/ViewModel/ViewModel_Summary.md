@@ -26,6 +26,7 @@
   マップ状態は MAP_KINDS 順に整列する。
 - `packingDraft.ts`: packing の index、チャンネル種別、map/extract/invert/fallback/value を検査して
   不変更新する。kind の切り替えでは map/constant の既定値を作り、none は alpha チャンネルだけ許可する。
+  constant への切り替えは常に value 0 へ初期化する。
 - `index.ts`: 公開インターフェイスを再エクスポートする。
 - `tests/fixtures.ts`: ViewModel テスト用の状態・Profile・計画を作る。
 - `tests/*.test.ts`: バッジと3タブの表示契約、Profile 下書きリデューサの変換・不変性契約を検証する。

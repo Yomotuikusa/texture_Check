@@ -9,7 +9,7 @@ PNG エンコードは Node でも検査できる純粋な実装にしている�
 ## ファイル一覧と役割
 
 - `manifest.json`: Photoshop パネルの UXP manifest。
-- `index.html`: CSS とパネル本体のマウントポイント、`main.js` のエントリ。
+- `index.html`: CSS とパネル本体のマウントポイント、`plugin.js` のエントリ。
 - `manifestCheck.ts`: manifest の機械検証。
 - `png.ts`: RGBA 8bit を依存なしの PNG(stored Deflate)へ変換。
 - `state.ts`: `AppState` の不変な遷移関数。
@@ -20,7 +20,7 @@ PNG エンコードは Node でも検査できる純粋な実装にしている�
 - `uxpStorage.ts`: フォルダ選択、token の保存・復元、相対フォルダ解決。
 - `uxpPort.ts`: 上記 UXP 実装と `PhotoshopPort` の組み立て。
 - `main.ts`: 起動、描画、イベント委譲、ダイアログ、通知購読。
-- `build.mjs`: 型除去、相対 import の `.js` 化、manifest/HTML の出力。
+- `build.mjs`: 型除去、ESM から classic script への変換、単一 `plugin.js` への束ね、manifest/HTML の出力。
 - `tests/`: manifest、PNG、状態、アクション、ビルドの機械検証。
 
 ## PhotoshopPort と UXP API の対応
@@ -47,7 +47,6 @@ PNG エンコードは Node でも検査できる純粋な実装にしている�
 
 ## 実機でしか確認できない事項
 
-- Photoshop/UXP 実機での ESM 対応と、生成した CommonJS-compatible `require()` の実行可否。
 - UXP パネルで `innerHTML`、`<dialog>.showModal()`、イベント委譲が利用できるか。
 - `executeAsModal()` が各ドキュメント変更操作に必要な範囲と、実機での権限挙動。
 - persistent token がファイル移動・権限変更などで失効したときの実際のエラーと再選択経路。
@@ -55,11 +54,34 @@ PNG エンコードは Node でも検査できる純粋な実装にしている�
 - `imaging.putPixels()` によるグループへの緑チャンネル書き戻し結果。
 - ドキュメントの `path`、`layers`、`kind`、channel の `kind/type` の実機値。
 
+## ビルド出力の形式
+
+UXP (uxp-9.4.1 / Photoshop 27.10) は `<script type="module">` を実行しない。実機で確認済みで、
+モジュールは読み込まれず、エラーも出ないまま body が空のままになる。そのため `build.mjs` は
+ESM ツリーをそのまま出力せず、次の変換を行って単一の classic script `plugin.js` を生成する。
+
+- `import { A, B as C } from './x.ts'` → `const { A, B: C } = __req('x.js')`
+- `export * from './x.ts'` → `__all(exports, __req('x.js'))`
+- `export { A } from './x.ts'` / `export { A }` → `exports.A = ...`
+- `export function|class|const|let|var X` → 宣言から `export` を外し、末尾で `exports.X = X`
+
+各モジュールは `function (exports) { ... }` で包まれ、遅延評価・キャッシュ付きの `__req` で
+解決される。ラッパの引数に `require` を使わないので、モジュール内の `require('photoshop')` と
+`require('uxp')` は UXP のグローバル `require` にそのまま届く。上記以外のモジュール構文
+（default import、名前空間 import、動的 import）を書くと `build.mjs` が失敗する。循環 import も
+検出して失敗させる。
+
 ## UXP Developer Tool での読み込み
 
 workspace で `node PluginShell/build.mjs /path/to/gta-dist` を実行する。Developer Tool の
 「Load plugin」で、生成先の `/path/to/gta-dist` **フォルダ**をプラグインとして指定する
-（`PluginShell/` サブフォルダではない）。manifest と index.html は生成先直下に置かれる。
+（`PluginShell/` サブフォルダではない）。manifest・index.html・plugin.js が生成先直下に置かれる。
+
+Photoshop は UXP の開発者モードフラグ
+(`C:\Program Files\Common Files\Adobe\UXP\Developer\settings.json`) を起動時に一度だけ読む。
+このファイルは UXP Developer Tool の初回起動時に作られるため、Developer Tool より先に起動していた
+Photoshop は、manifest の内容に関係なく `Plugin rejected - <id> due to invalid object` で
+すべての開発者プラグインを拒否する。Developer Tool を入れた後は Photoshop を再起動する。
 
 ## 他機能との関係
 

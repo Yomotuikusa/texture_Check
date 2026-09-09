@@ -108,6 +108,7 @@ test('headlines, summary, issues, and safe-fix state use validation values', () 
   assert.deepEqual(view.issues[0], {
     id: 'issue-1', badge: { symbol: '⚠', tone: 'warn' }, title: '名前', detail: '詳細',
     expanded: true,
+    manualInstructions: [],
     fixes: [
       { label: '名前を直す', destructive: false, issueId: 'issue-1', fixIndex: 0 },
       { label: 'レイヤーを直す', destructive: true, issueId: 'issue-1', fixIndex: 1 },
@@ -115,7 +116,7 @@ test('headlines, summary, issues, and safe-fix state use validation values', () 
   })
   assert.deepEqual(view.issues[1], {
     id: 'issue-2', badge: { symbol: '●', tone: 'info' }, title: '解像度', detail: '詳細2',
-    expanded: false, fixes: [],
+    expanded: false, fixes: [], manualInstructions: [],
   })
   assert.equal(view.fixSafeEnabled, true)
 
@@ -147,4 +148,76 @@ test('headlines, summary, issues, and safe-fix state use validation values', () 
     },
   }))
   assert.equal(destructiveOnly.fixSafeEnabled, false)
+})
+
+test('removes manual fixes while preserving instructions and original fix indexes', () => {
+  const view = buildCheckView(state({
+    expandedIssueIds: ['before', 'after', 'manual-only', 'none'],
+    validation: {
+      issues: [
+        {
+          id: 'before', ruleId: 'assetNaming', severity: 'warning', title: '前', detail: '詳細',
+          target: null, blocksExport: false,
+          fixes: [
+            { kind: 'exportRename', label: '名前を直す', to: 'Rock' },
+            { kind: 'manual', label: '手動', instruction: '名前を確認する' },
+          ],
+        },
+        {
+          id: 'after', ruleId: 'resolution', severity: 'error', title: '後', detail: '詳細',
+          target: null, blocksExport: true,
+          fixes: [
+            { kind: 'manual', label: '手動', instruction: '解像度を確認する' },
+            { kind: 'exportResize', label: 'リサイズ', to: { width: 1024, height: 1024 } },
+          ],
+        },
+        {
+          id: 'manual-only', ruleId: 'documentFormat', severity: 'error', title: '手動のみ', detail: '詳細',
+          target: null, blocksExport: true,
+          fixes: [
+            { kind: 'manual', label: '形式', instruction: '形式を手動で変更する' },
+            { kind: 'manual', label: '保存', instruction: '保存形式を確認する' },
+          ],
+        },
+        {
+          id: 'none', ruleId: 'layerNaming', severity: 'info', title: '指示なし', detail: '詳細',
+          target: null, blocksExport: false,
+          fixes: [{ kind: 'renameLayerGroup', label: 'レイヤーを直す', groupId: 1, to: 'BaseColor' }],
+        },
+      ],
+      errorCount: 2, warningCount: 1, infoCount: 1, canExport: false,
+    },
+  }))
+
+  assert.deepEqual(view.issues.map(({ id, fixes, manualInstructions }) => ({ id, fixes, manualInstructions })), [
+    {
+      id: 'before',
+      fixes: [{ label: '名前を直す', destructive: false, issueId: 'before', fixIndex: 0 }],
+      manualInstructions: ['名前を確認する'],
+    },
+    {
+      id: 'after',
+      fixes: [{ label: 'リサイズ', destructive: false, issueId: 'after', fixIndex: 1 }],
+      manualInstructions: ['解像度を確認する'],
+    },
+    { id: 'manual-only', fixes: [], manualInstructions: ['形式を手動で変更する', '保存形式を確認する'] },
+    {
+      id: 'none',
+      fixes: [{ label: 'レイヤーを直す', destructive: true, issueId: 'none', fixIndex: 0 }],
+      manualInstructions: [],
+    },
+  ])
+  assert.equal(view.fixSafeEnabled, true)
+
+  const manualOnly = buildCheckView(state({
+    validation: {
+      issues: [{
+        id: 'manual', ruleId: 'alpha', severity: 'warning', title: '手動', detail: '詳細',
+        target: null, blocksExport: false,
+        fixes: [{ kind: 'manual', label: '手動', instruction: '確認する' }],
+      }],
+      errorCount: 0, warningCount: 1, infoCount: 0, canExport: true,
+    },
+  }))
+  assert.equal(manualOnly.fixSafeEnabled, false)
 })

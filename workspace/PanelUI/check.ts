@@ -24,7 +24,12 @@ function renderIssue(issue: IssueVM): string {
   const fixes = issue.expanded && issue.fixes.length > 0
     ? `<div class="actions issue-fixes">${issue.fixes.map(renderFix).join('')}</div>`
     : ''
-  const detail = issue.expanded ? `<p class="detail">${escapeHtml(issue.detail)}</p>${fixes}` : ''
+  const manualFixes = issue.expanded && issue.manualInstructions.length > 0
+    ? `<ul class="manual-fixes">${issue.manualInstructions.map((instruction) => `<li class="manual-fix">手動対応: ${escapeHtml(instruction)}</li>`).join('')}</ul>`
+    : ''
+  const detail = issue.expanded
+    ? `<p class="detail">${escapeHtml(issue.detail)}</p>${manualFixes}${fixes}`
+    : ''
   return `<article class="issue" data-issue-id="${escapeAttr(issue.id)}"><button class="issue-toggle" ${actionAttr({ type: 'toggleIssue', issueId: issue.id })}><span class="badge ${toneClass(issue.badge.tone)}">${escapeHtml(issue.badge.symbol)}</span><span>${escapeHtml(issue.title)}</span></button>${detail}</article>`
 }
 

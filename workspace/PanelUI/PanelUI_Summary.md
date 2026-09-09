@@ -9,8 +9,8 @@ ViewModel から Photoshop UXP パネル用の HTML 文字列と CSS を作る�
 
 - `escape.ts`: HTML テキスト・属性値をエスケープする。
 - `actions.ts`: `data-action` に格納する PanelAction の JSON 直列化と安全な復元を行う。
-- `style.ts`: ダークで縦長のパネル用 CSS を提供する。ホストの高さに合わせた flex レイアウトを組み、タブバーを固定表示したまま `.tab-content` のみ縦スクロールさせる。
-- `check.ts`: CHECK ViewModel の概要、Issue アコーディオン、Fix 操作を描画する。
+- `style.ts`: ダークで縦長のパネル用 CSS を提供する。ホストの高さに合わせた flex レイアウトを組み、タブバーを固定表示したまま `.tab-content` のみ縦スクロールさせる。手動対応指示は Fix ボタンと区別した淡色・マーカーなしリストで表示する。
+- `check.ts`: CHECK ViewModel の概要、Issue アコーディオン、手動対応指示、Fix 操作を描画する。手動対応指示と Fix 操作は Issue が展開されている場合だけ出力する。
 - `export.ts`: EXPORT ViewModel の出力項目、Packing、進捗、結果を描画する。
 - `settings.ts`: SETTINGS ViewModel の Profile 選択、ルール、設定概要を描画する。
 - `shell.ts`: 3タブのタブバーと選択中タブの本体を描画する。

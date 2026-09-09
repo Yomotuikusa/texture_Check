@@ -49,19 +49,31 @@ function textureRows(state: AppState): TextureRowVM[] {
 
 function issueViews(state: AppState): IssueVM[] {
   if (state.snapshot === null) return []
-  return state.validation?.issues.map((issue) => ({
-    id: issue.id,
-    badge: badgeFor(toneForSeverity(issue.severity)),
-    title: issue.title,
-    detail: issue.detail,
-    expanded: state.expandedIssueIds.includes(issue.id),
-    fixes: issue.fixes.map((fix, fixIndex) => ({
-      label: fix.label,
-      destructive: isDestructive(fix),
-      issueId: issue.id,
-      fixIndex,
-    })),
-  })) ?? []
+  return state.validation?.issues.map((issue) => {
+    const fixes: IssueVM['fixes'] = []
+    const manualInstructions: string[] = []
+    issue.fixes.forEach((fix, fixIndex) => {
+      if (fix.kind === 'manual') {
+        manualInstructions.push(fix.instruction)
+      } else {
+        fixes.push({
+          label: fix.label,
+          destructive: isDestructive(fix),
+          issueId: issue.id,
+          fixIndex,
+        })
+      }
+    })
+    return {
+      id: issue.id,
+      badge: badgeFor(toneForSeverity(issue.severity)),
+      title: issue.title,
+      detail: issue.detail,
+      expanded: state.expandedIssueIds.includes(issue.id),
+      fixes,
+      manualInstructions,
+    }
+  }) ?? []
 }
 
 function headline(state: AppState): CheckViewModel['headline'] {
@@ -75,7 +87,9 @@ function headline(state: AppState): CheckViewModel['headline'] {
 
 function hasSafeFix(state: AppState): boolean {
   if (state.snapshot === null) return false
-  return state.validation?.issues.some((issue) => issue.fixes.some((fix) => !isDestructive(fix))) ?? false
+  return state.validation?.issues.some((issue) => issue.fixes.some((fix) => (
+    fix.kind !== 'manual' && !isDestructive(fix)
+  ))) ?? false
 }
 
 export function buildCheckView(state: AppState): CheckViewModel {

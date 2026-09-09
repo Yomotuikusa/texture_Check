@@ -6,8 +6,10 @@ export const PANEL_CSS = `
   font-family: system-ui, sans-serif;
   font-size: 12px;
 }
-.panel { box-sizing: border-box; padding: 10px; min-width: 260px; }
-.tabs { display: flex; gap: 4px; margin: -2px 0 10px; }
+html, body { height: 100%; margin: 0; }
+.panel { display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding: 10px; min-width: 260px; }
+.tabs { display: flex; flex: 0 0 auto; gap: 4px; margin: -2px 0 10px; }
+.tab-content { flex: 1 1 auto; overflow-y: auto; overflow-x: hidden; min-height: 0; }
 .tab { flex: 1; border: 0; padding: 7px 4px; color: #aaa; background: #333; cursor: pointer; }
 .tab[data-active="true"] { color: #fff; background: #4a4a4a; }
 .section { margin: 8px 0; padding: 9px; background: #303030; border: 1px solid #424242; }

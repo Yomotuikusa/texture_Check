@@ -10,17 +10,18 @@ Export 実行を提供する。`fake.ts` は呼び出し順、書き込み内容
 
 - `port.ts`: Photoshop adapter が実装する唯一の操作インターフェイス。レイヤーグループ
   作成を含む Fix 操作の契約を定義する。
-- `fake.ts`: 決定的なダミー PNG と、通常操作・レイヤーグループ作成を含む変更操作の
-  記録機能を持つ Fake 実装。
+- `fake.ts`: 形式・品質・プロファイル設定を含む決定的なダミー画像と、通常操作・
+  レイヤーグループ作成を含む変更操作の記録機能を持つ Fake 実装。
 - `fixes.ts`: 非破壊 Fix の override 蓄積と、許可された Photoshop 変更の順次実行。
   `createLayerGroup` は破壊的変更の許可設定に依存せず実行する。
-- `export.ts`: map / packed の画素読出し、変換・パッキング、PNG 書込み。
+- `export.ts`: map / packed の画素読出し、変換・パッキング、形式指定付き書込み。
 - `index.ts`: PhotoshopPort の公開インターフェイスを再エクスポートする。
 - `tests/port.test.ts`: Fake、Fix、Export の契約テスト。
+- `tests/encode.test.ts`: 形式・品質指定付きエンコードと失敗継続のテスト。
 
 ## 公開インターフェイス
 
-`index.ts` から `PhotoshopPort`、`FakePhotoshop`、`FakeConfig`、`applyFixes`、
+`index.ts` から `PhotoshopPort`、`EncodeOptions`、`FakePhotoshop`、`FakeConfig`、`applyFixes`、
 `FixOutcome`、`FixRunResult`、`runExport`、`ExportOutcome` を公開する。入力の
 `FixProposal` / `isDestructive` は Validation、`ExportPlan` と override は
 ExportPlan、画素処理は Packing が所有する。`PhotoshopPort` は
@@ -38,9 +39,9 @@ ExportPlan、画素処理は Packing が所有する。`PhotoshopPort` は
   （または `batchPlay` の選択・合成処理）で targetSize の 8bit pixels を読む。
   座標、非表示状態、カラープロファイル、既存の選択範囲を壊さず、返却寸法を必ず
   targetSize に合わせる。
-- `encodePng`: UXP Photoshop の imaging / `batchPlay` の PNG 書き出し機能を使う。
-  実行対象バージョンの API 名と `embedProfile` 相当の設定を確認し、linear 出力で
-  プロファイルを埋め込まないことを保証する。
+- `encodeImage`: UXP Photoshop の imaging / `batchPlay` の画像書き出し機能を使う。
+  `format` / `quality` / `embedProfile` を受け取り、linear 出力でプロファイルを
+  埋め込まないことを保証する。
 - `listExisting` / `writeFile`: `uxp.storage.localFileSystem` の Export root
   Folder/File API を使う。相対パスを root 内に限定し、親フォルダを作成し、既存の
   ファイル名と mtime を UXP の metadata から変換する。
@@ -54,3 +55,9 @@ ExportPlan、画素処理は Packing が所有する。`PhotoshopPort` は
 
 すべての UXP 呼び出しは、このインターフェイスの外へ漏らさず、API 例外を握り潰さず
 呼び出し側へ伝える。
+
+## 023 から 026 までの一時状態
+
+`PhotoshopPort` と Fake は `encodeImage` 契約へ移行した。UXP 実装
+`PluginShell/uxpPort.ts` は 026 で更新するため、023 マージ後から 026 マージ前までは
+実機プラグインの書き出しが失敗する。

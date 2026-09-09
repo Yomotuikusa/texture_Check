@@ -1,7 +1,7 @@
 import type { DocumentSnapshot } from '../AssetModel/types.ts'
 import type { ExistingFileInfo } from '../ExportPlan/types.ts'
 import type { RgbaImage, SourceImage } from '../Packing/types.ts'
-import type { PhotoshopPort } from './port.ts'
+import type { EncodeOptions, PhotoshopPort } from './port.ts'
 
 export interface FakeConfig {
   snapshot?: DocumentSnapshot | null
@@ -43,10 +43,16 @@ export class FakePhotoshop implements PhotoshopPort {
     return image
   }
 
-  async encodePng(image: RgbaImage, opts: { embedProfile: boolean }): Promise<Uint8Array> {
-    this.call('encodePng', [image, opts])
+  async encodeImage(image: RgbaImage, opts: EncodeOptions): Promise<Uint8Array> {
+    this.call('encodeImage', [image, opts])
     let hash = 2166136261
-    const values = [image.width, image.height, opts.embedProfile ? 1 : 0]
+    const values = [
+      image.width,
+      image.height,
+      opts.embedProfile ? 1 : 0,
+      opts.quality,
+      opts.format === 'jpeg' ? 1 : 0,
+    ]
     for (const value of values) {
       hash ^= value
       hash = Math.imul(hash, 16777619)
@@ -56,7 +62,7 @@ export class FakePhotoshop implements PhotoshopPort {
       hash = Math.imul(hash, 16777619)
     }
     return new Uint8Array([
-      0x46, 0x50, 0x4e, 0x47,
+      ...(opts.format === 'jpeg' ? [0x46, 0x4a, 0x50, 0x47] : [0x46, 0x50, 0x4e, 0x47]),
       hash >>> 24, (hash >>> 16) & 255, (hash >>> 8) & 255, hash & 255,
     ])
   }

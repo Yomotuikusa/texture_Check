@@ -32,7 +32,11 @@ async function exportMap(port: PhotoshopPort, item: ExportItem): Promise<Uint8Ar
     height: item.height,
   })
   const image = toRgba(source)
-  const bytes = await port.encodePng(image, { embedProfile: item.embedProfile })
+  const bytes = await port.encodeImage(image, {
+    format: item.format,
+    quality: item.jpegQuality,
+    embedProfile: item.embedProfile,
+  })
   await port.writeFile(item.relativePath, bytes)
   return bytes
 }
@@ -51,7 +55,11 @@ async function exportPacked(port: PhotoshopPort, item: ExportItem): Promise<Uint
   }
   const result = packChannels(item.source.recipe, planes, { width: item.width, height: item.height })
   if (!result.ok) throw new Error(result.errors.join('; '))
-  const bytes = await port.encodePng(result.image, { embedProfile: item.embedProfile })
+  const bytes = await port.encodeImage(result.image, {
+    format: item.format,
+    quality: item.jpegQuality,
+    embedProfile: item.embedProfile,
+  })
   await port.writeFile(item.relativePath, bytes)
   return bytes
 }

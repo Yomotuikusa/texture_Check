@@ -1,6 +1,6 @@
 import type { Rule } from '../types.ts'
 
-export const documentFormatRule: Rule = ({ snapshot }) => {
+export const documentFormatRule: Rule = ({ snapshot, profile }) => {
   const issues = []
   if (snapshot.colorMode !== 'RGB') {
     issues.push({
@@ -18,13 +18,13 @@ export const documentFormatRule: Rule = ({ snapshot }) => {
       }],
     })
   }
-  if (snapshot.bitsPerChannel !== 8) {
+  if (snapshot.bitsPerChannel !== profile.bitsPerChannel) {
     issues.push({
       id: 'documentFormat:bitDepth',
       ruleId: 'documentFormat' as const,
       severity: 'warning' as const,
-      title: 'ビット深度が 8 bit ではありません',
-      detail: `現在のビット深度は ${snapshot.bitsPerChannel} bit です。`,
+      title: `ビット深度が ${profile.bitsPerChannel} bit ではありません`,
+      detail: `現在のビット深度は ${snapshot.bitsPerChannel} bit です。期待値は ${profile.bitsPerChannel} bit です。`,
       target: 'bitDepth',
       blocksExport: false,
       fixes: [],

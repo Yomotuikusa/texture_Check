@@ -20,6 +20,7 @@ function fix(kind: FixProposal['kind']): FixProposal {
     case 'renameLayerGroup': return { kind, label: 'group', groupId: 3, to: 'Roughness' }
     case 'deleteAlphaChannel': return { kind, label: 'alpha', channelName: 'Alpha 1' }
     case 'flipGreenChannel': return { kind, label: 'green', groupId: 3 }
+    case 'createLayerGroup': return { kind, label: 'create', groupName: 'BaseColor' }
     case 'manual': return { kind, label: 'manual', instruction: 'Do it manually' }
   }
 }
@@ -75,6 +76,13 @@ test('FakePhotoshop records successful mutations and configured failures', async
   ])
 })
 
+test('FakePhotoshop records createLayerGroup calls and mutations', async () => {
+  const fake = new FakePhotoshop()
+  await fake.createLayerGroup('X')
+  assert.deepEqual(fake.calls, [{ method: 'createLayerGroup', args: ['X'] }])
+  assert.deepEqual(fake.mutations, [{ method: 'createLayerGroup', args: ['X'] }])
+})
+
 test('applyFixes accumulates non-destructive overrides and does not mutate base', async () => {
   const base = { size: { width: 64, height: 64 }, assetName: 'Original' }
   const fake = new FakePhotoshop()
@@ -95,6 +103,41 @@ test('applyFixes skips manual and destructive fixes when not allowed', async () 
   assert.deepEqual(result.outcomes.map(({ result: outcome }) => outcome), ['skippedManual', 'skippedDestructive'])
   assert.deepEqual(result.overrides, { size: null, assetName: null })
   assert.equal(fake.mutations.length, 0)
+})
+
+test('applyFixes applies createLayerGroup regardless of destructive permission', async () => {
+  const fixToCreate = fix('createLayerGroup')
+  const withoutPermission = new FakePhotoshop()
+  const allowed = await applyFixes(withoutPermission, [fixToCreate],
+    { size: null, assetName: null }, { allowDestructive: false })
+  assert.deepEqual(allowed.outcomes, [{ fix: fixToCreate, result: 'applied' }])
+  assert.deepEqual(withoutPermission.calls, [{ method: 'createLayerGroup', args: ['BaseColor'] }])
+
+  const withPermission = new FakePhotoshop()
+  const result = await applyFixes(withPermission, [fixToCreate],
+    { size: null, assetName: null }, { allowDestructive: true })
+  assert.deepEqual(result.outcomes, [{ fix: fixToCreate, result: 'applied' }])
+  assert.deepEqual(withPermission.mutations, [{ method: 'createLayerGroup', args: ['BaseColor'] }])
+})
+
+test('applyFixes reports createLayerGroup failures and preserves fix order', async () => {
+  const create = { kind: 'createLayerGroup', label: '', groupName: 'BaseColor' } as const
+  const resize = { kind: 'exportResize', label: '', to: { width: 4, height: 4 } } as const
+  const fake = new FakePhotoshop({ failOn: ['createLayerGroup'] })
+  const result = await applyFixes(fake, [create, resize],
+    { size: null, assetName: null }, { allowDestructive: false })
+  assert.deepEqual(result.outcomes.map(({ fix: outcomeFix, result: outcome }) => ({
+    fix: outcomeFix,
+    result: outcome,
+  })), [
+    { fix: create, result: 'failed' },
+    { fix: resize, result: 'applied' },
+  ])
+  assert.match(result.outcomes[0].error ?? '', /fail on createLayerGroup/)
+  assert.deepEqual(fake.calls.map(({ method, args }) => ({ method, args })), [
+    { method: 'createLayerGroup', args: ['BaseColor'] },
+  ])
+  assert.deepEqual(result.overrides, { size: { width: 4, height: 4 }, assetName: null })
 })
 
 test('applyFixes leaves a fresh base-equivalent override for an empty list', async () => {

@@ -76,6 +76,11 @@ export class FakePhotoshop implements PhotoshopPort {
     this.mutations.push({ method: 'renameLayerGroup', args: [groupId, to] })
   }
 
+  async createLayerGroup(name: string): Promise<void> {
+    this.call('createLayerGroup', [name])
+    this.mutations.push({ method: 'createLayerGroup', args: [name] })
+  }
+
   async deleteAlphaChannel(channelName: string): Promise<void> {
     this.call('deleteAlphaChannel', [channelName])
     this.mutations.push({ method: 'deleteAlphaChannel', args: [channelName] })

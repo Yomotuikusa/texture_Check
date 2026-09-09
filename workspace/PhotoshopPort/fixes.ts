@@ -66,6 +66,15 @@ export async function applyFixes(
       outcomes.push({ fix, result: 'skippedManual' })
       continue
     }
+    if (fix.kind === 'createLayerGroup') {
+      try {
+        await port.createLayerGroup(fix.groupName)
+        outcomes.push({ fix, result: 'applied' })
+      } catch (error) {
+        outcomes.push({ fix, result: 'failed', error: errorMessage(error) })
+      }
+      continue
+    }
     if (!isDestructive(fix) || !opts.allowDestructive) {
       outcomes.push({ fix, result: 'skippedDestructive' })
       continue

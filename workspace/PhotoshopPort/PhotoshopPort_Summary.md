@@ -8,9 +8,12 @@ Export 実行を提供する。`fake.ts` は呼び出し順、書き込み内容
 
 ## ファイル一覧と役割
 
-- `port.ts`: Photoshop adapter が実装する唯一の操作インターフェイス。
-- `fake.ts`: 決定的なダミー PNG と記録機能を持つ Fake 実装。
-- `fixes.ts`: 非破壊 Fix の override 蓄積と、許可された破壊的 Fix の順次実行。
+- `port.ts`: Photoshop adapter が実装する唯一の操作インターフェイス。レイヤーグループ
+  作成を含む Fix 操作の契約を定義する。
+- `fake.ts`: 決定的なダミー PNG と、通常操作・レイヤーグループ作成を含む変更操作の
+  記録機能を持つ Fake 実装。
+- `fixes.ts`: 非破壊 Fix の override 蓄積と、許可された Photoshop 変更の順次実行。
+  `createLayerGroup` は破壊的変更の許可設定に依存せず実行する。
 - `export.ts`: map / packed の画素読出し、変換・パッキング、PNG 書込み。
 - `index.ts`: PhotoshopPort の公開インターフェイスを再エクスポートする。
 - `tests/port.test.ts`: Fake、Fix、Export の契約テスト。
@@ -20,7 +23,9 @@ Export 実行を提供する。`fake.ts` は呼び出し順、書き込み内容
 `index.ts` から `PhotoshopPort`、`FakePhotoshop`、`FakeConfig`、`applyFixes`、
 `FixOutcome`、`FixRunResult`、`runExport`、`ExportOutcome` を公開する。入力の
 `FixProposal` / `isDestructive` は Validation、`ExportPlan` と override は
-ExportPlan、画素処理は Packing が所有する。
+ExportPlan、画素処理は Packing が所有する。`PhotoshopPort` は
+`createLayerGroup(name)` を含む Photoshop 操作を公開し、`applyFixes` はこの操作を
+破壊的変更の許可設定とは独立して実行する。
 
 ## 010 UXP adapter の実装候補と注意点
 

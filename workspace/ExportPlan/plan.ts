@@ -78,7 +78,8 @@ function sourceForOutput(
 }
 
 function fileNameFor(outputKey: string, profile: Profile, assetName: string): string {
-  return `${expandTemplate(profile.naming.textureNames[outputKey], { Asset: assetName })}.png`
+  const extension = profile.export.format === 'png' ? '.png' : '.jpg'
+  return `${expandTemplate(profile.naming.textureNames[outputKey], { Asset: assetName })}${extension}`
 }
 
 function excludedFor(outputKey: string, reason: string): ExcludedItem {
@@ -115,6 +116,14 @@ export function buildExportPlan(input: BuildPlanInput): ExportPlan {
     const relativePath = rootRelativeDir === ''
       ? fileName
       : `${rootRelativeDir}/${fileName}`
+    const status = statusFor(fileName, snapshot, existing)
+    if (profile.export.overwritePolicy === 'skip' && status !== 'new') {
+      excluded.push(excludedFor(
+        output.outputKey,
+        `Existing file skipped: ${fileName}`,
+      ))
+      continue
+    }
     const colorSpace = profile.export.colorSpace[output.outputKey]
     items.push({
       outputKey: output.outputKey,
@@ -126,8 +135,10 @@ export function buildExportPlan(input: BuildPlanInput): ExportPlan {
       colorSpace,
       embedProfile: colorSpace === 'sRGB',
       resizedFrom: size.resizedFrom,
-      status: statusFor(fileName, snapshot, existing),
+      status,
       substituted: result.substituted,
+      format: profile.export.format,
+      jpegQuality: profile.export.jpegQuality,
     })
   }
 

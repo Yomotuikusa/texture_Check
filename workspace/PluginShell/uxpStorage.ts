@@ -1,5 +1,11 @@
 export interface ExportRoot { label: string; token: string }
 
+export interface KeyValueStorage {
+  getItem(key: string): string | null
+  setItem(key: string, value: string): void
+  removeItem(key: string): void
+}
+
 declare function require(moduleName: string): any
 
 const TOKEN_KEY = 'gta.exportRoot.token'
@@ -79,4 +85,9 @@ export async function resolveFolder(root: ExportRoot, relativeDir: string): Prom
     if (error instanceof Error && error.message.startsWith('ExportRootExpired:')) throw error
     throw expired(error)
   }
+}
+
+/** UXP の localStorage(無ければ globalThis.localStorage)を返す。 */
+export function panelStorage(): KeyValueStorage {
+  return localStore(uxpStorage()) as KeyValueStorage
 }

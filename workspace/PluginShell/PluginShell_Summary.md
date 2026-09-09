@@ -19,7 +19,12 @@ PNG エンコードは Node でも検査できる純粋な実装にしている�
   `8 | 16 | 32` へ変換してスナップショットへ格納する。
 - `uxpFiles.ts`: persistent token ルート配下の列挙とバイナリ書き込み。解決後のファイル操作も
   token 失効エラーへ正規化する。
-- `uxpStorage.ts`: フォルダ選択、token の保存・復元、相対フォルダ解決。
+- `uxpStorage.ts`: フォルダ選択、token の保存・復元、相対フォルダ解決。`panelStorage()` は
+  UXP の `localStorage`（無ければ `globalThis.localStorage`）を `KeyValueStorage` として返す。
+- `profileStore.ts`: ユーザープロファイルの JSON 永続化、組み込みとの一覧化、追加・更新・削除・複製。
+  `gta.userProfiles` に配列を、`gta.activeProfileId` に選択中 ID を保存する。UXP に依存しない。
+- `profileFiles.ts`: UXP の JSON ファイル選択と UTF-8 の読み書き。ファイル選択 API に依存するため
+  Node テストでは直接実行せず、JSON の検証は `profileStore.ts` で行う。
 - `uxpPort.ts`: 上記 UXP 実装と `PhotoshopPort` の組み立て。
 - `main.ts`: 起動、描画、イベント委譲、ダイアログ、通知購読。`render()` は `panelRoot.innerHTML`
   を丸ごと差し替えるため、都度 `.tab-content` の `scrollTop` を退避・復元し、Issue の開閉など

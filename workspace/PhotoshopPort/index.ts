@@ -1,4 +1,5 @@
 export type { PhotoshopPort } from './port.ts'
+export type { EncodeOptions } from './port.ts'
 export { FakePhotoshop } from './fake.ts'
 export type { FakeConfig } from './fake.ts'
 export { applyFixes } from './fixes.ts'

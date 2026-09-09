@@ -1,6 +1,7 @@
 import type { PhotoshopPort } from '../PhotoshopPort/index.ts'
 import { encodeRgbaPng } from './png.ts'
 import {
+  createLayerGroup,
   deleteAlphaChannel,
   flipGreenChannel,
   getDocumentSnapshot,
@@ -21,5 +22,6 @@ export function createUxpPort(getRoot: () => ExportRoot | null): PhotoshopPort {
     renameLayerGroup,
     deleteAlphaChannel,
     flipGreenChannel,
+    createLayerGroup,
   }
 }

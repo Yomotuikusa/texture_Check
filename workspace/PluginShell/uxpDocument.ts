@@ -172,6 +172,15 @@ export async function renameLayerGroup(groupId: number, to: string): Promise<voi
   })
 }
 
+/** 指定名の空レイヤーグループを最上位に作成する。 */
+export async function createLayerGroup(name: string): Promise<void> {
+  await modal('Create texture layer group', async () => {
+    const document = documentOrNull()
+    if (document === null) throw new Error('No Photoshop document is open')
+    await document.createLayerGroup({ name })
+  })
+}
+
 /** 指定名の追加チャンネルを削除する。 */
 export async function deleteAlphaChannel(channelName: string): Promise<void> {
   await modal('Delete alpha channel', async () => {

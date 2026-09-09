@@ -38,6 +38,8 @@ PNG エンコードは Node でも検査できる純粋な実装にしている�
 - `listExisting`: `resolveFolder()`、`Folder.getEntries()`、`Entry.getMetadata()`。
 - `writeFile`: `Folder.createFile(..., { overwrite: true })` と `File.write(..., binary)`。
 - `renameLayerGroup`: `core.executeAsModal()` 内で `layer.name` を変更する。
+- `createLayerGroup`: `core.executeAsModal()` 内で `document.createLayerGroup({ name })` を呼び、
+  指定名の空グループを最上位に作成する。
 - `deleteAlphaChannel`: `core.executeAsModal()` 内で対象 `Channel.remove()` を呼ぶ。
 - `flipGreenChannel`: `core.executeAsModal()` 内で `imaging.getPixels()`、緑値の反転、
   `imaging.createImageDataFromBuffer()`、`imaging.putPixels()` を行い、両 ImageData を解放する。
@@ -55,6 +57,8 @@ PNG エンコードは Node でも検査できる純粋な実装にしている�
 - 2048×2048 の `getPixels`、PNG 化、書き込みに要する時間と UI 応答性。
 - `imaging.putPixels()` によるグループへの緑チャンネル書き戻し結果。
 - ドキュメントの `path`、`layers`、`kind`、channel の `kind/type` の実機値。
+- `document.createLayerGroup({ name })` が実機の Photoshop/UXP バージョンで利用でき、
+  指定名の空グループを最上位に作成すること。
 
 ## ビルド出力の形式
 

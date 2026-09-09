@@ -21,8 +21,11 @@ function createProfile(variant: 'UE5_Default' | 'Unity_URP'): Profile {
     displayName: unity ? 'Unity URP' : 'UE5 Default',
     maxSize: 2048,
     minSize: 64,
+    allowedSizes: null,
     requirePowerOfTwo: true,
     powerOfTwoRounding: 'down',
+    requireSquare: false,
+    bitsPerChannel: 8,
     requiredMaps: ['BaseColor', 'Normal', 'Roughness', 'Metallic', 'AO'],
     optionalMaps: ['Emissive', 'Opacity'],
     mapAliases: { ...DEFAULT_MAP_ALIASES },
@@ -38,8 +41,10 @@ function createProfile(variant: 'UE5_Default' | 'Unity_URP'): Profile {
     },
     export: {
       format: 'png',
+      jpegQuality: 90,
       relativePath: 'Textures',
       colorSpace: { BaseColor: 'sRGB', Normal: 'linear', [unity ? 'MaskMap' : 'ORM']: 'linear' },
+      overwritePolicy: 'overwrite',
     },
     packing: [packing],
     outputs: unity
@@ -53,15 +58,15 @@ function createProfile(variant: 'UE5_Default' | 'Unity_URP'): Profile {
         { outputKey: 'Normal', source: { kind: 'map', map: 'Normal' } },
         { outputKey: 'ORM', source: { kind: 'packed', recipeIndex: 0 } },
       ],
-    enabledRules: {
-      resolution: true,
-      powerOfTwo: true,
-      documentFormat: true,
-      assetNaming: true,
-      layerNaming: true,
-      requiredMaps: true,
-      outputAlpha: true,
-      documentAlphaChannels: true,
+    ruleSeverity: {
+      resolution: 'error',
+      powerOfTwo: 'error',
+      documentFormat: 'error',
+      assetNaming: 'error',
+      layerNaming: 'error',
+      requiredMaps: 'error',
+      outputAlpha: 'error',
+      documentAlphaChannels: 'error',
     },
   }
 }

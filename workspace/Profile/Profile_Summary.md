@@ -9,11 +9,19 @@
 - `types.ts`: Profile とその構成要素の公開型を定義する。
 - `normalize.ts`: マップ名の照合キーを正規化する。
 - `aliases.ts`: 標準マップ別名表を提供する。
-- `checks.ts`: Profile のサイズ、マップ、出力、命名・出力先、ルールを検査する。
+- `checks.ts`: Profile のマップ、出力、命名・出力先を検査する。
+- `sizeChecks.ts`: サイズ範囲、許可サイズ列挙、2のべき乗、正方形強制を検査する。
+- `ruleChecks.ts`: ルール重大度のキー集合と値を検査する。
 - `validate.ts`: 未知入力の検証と1階層マージを提供する。
 - `builtins.ts`: UE5 と Unity URP の既定Profileを生成する。
 - `index.ts`: 上記モジュールの公開インターフェイスを再エクスポートする。
-- `tests/profile.test.ts`: 契約された正常系・異常系を検証する。
+- `tests/profile.test.ts`: 既存Profileの正常系・異常系を検証する。
+- `tests/policy.test.ts`: 解像度、ビット深度、出力形式、上書き、重大度ポリシーを検証する。
+
+Profile は `allowedSizes` (null または昇順の許可辺長)、`requireSquare` (正方形強制)、
+`bitsPerChannel` (8/16 bit) を持つ。`export` には PNG/JPEG の `format`、JPEG品質、
+`overwritePolicy` (overwrite/skip) を持ち、`ruleSeverity` は各 RuleId に対する
+`error` / `warning` / `off` の上限を定義する。
 
 ## 公開インターフェイス
 

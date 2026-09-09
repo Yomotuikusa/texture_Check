@@ -99,13 +99,13 @@ test('parseProfile reports size, map, alias, and rule errors together', () => {
     value.requiredMaps = ['BaseColor', 'BaseColor', 'Unknown']
     value.optionalMaps = ['BaseColor']
     value.mapAliases = { 'Not Normalized': 'Unknown' }
-    value.enabledRules = { resolution: true, unknown: true }
+    value.ruleSeverity = { resolution: 'error', unknown: 'error' }
   })
   assert.ok(errors.some((error) => error.includes('maxSize')))
   assert.ok(errors.some((error) => error.includes('Unknown')))
   assert.ok(errors.some((error) => error.includes('BaseColor')))
   assert.ok(errors.some((error) => error.includes('Not Normalized')))
-  assert.ok(errors.some((error) => error.includes('enabledRules')))
+  assert.ok(errors.some((error) => error.includes('ruleSeverity')))
 })
 
 test('parseProfile reports output, channel, naming, and export errors', () => {

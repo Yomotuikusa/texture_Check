@@ -1,15 +1,5 @@
 import type { RgbaImage, SourceImage } from './types.ts'
-
-function validateSource(src: SourceImage): number {
-  const pixels = src.width * src.height
-  const expected = pixels * src.components
-  if (src.data.length !== expected) {
-    throw new RangeError(
-      `SourceImage data length must be ${expected}, got ${src.data.length}`,
-    )
-  }
-  return pixels
-}
+import { validateSource } from './sourceImage.ts'
 
 /** SourceImage を RGBA へ広げる。 */
 export function toRgba(src: SourceImage): RgbaImage {

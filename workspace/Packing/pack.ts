@@ -6,7 +6,7 @@ import type {
 import type { Plane, RgbaImage } from './types.ts'
 
 export type PackResult =
-  | { ok: true; image: RgbaImage; substituted: MapKind[] }
+  | { ok: true; image: RgbaImage }
   | { ok: false; errors: string[] }
 
 interface ResolvedSource {
@@ -45,7 +45,6 @@ function resolveSource(
   planes: Partial<Record<MapKind, Plane>>,
   size: { width: number; height: number },
   errors: string[],
-  substituted: MapKind[],
 ): ResolvedSource {
   if (source.kind === 'constant') {
     if (!validByte(source.value)) errors.push(`${channel} constant value must be an integer from 0 to 255`)
@@ -54,7 +53,6 @@ function resolveSource(
 
   const plane = planes[source.map]
   if (plane === undefined) {
-    if (!substituted.includes(source.map)) substituted.push(source.map)
     return { source }
   }
   validatePlane(source.map, plane, size, errors)
@@ -80,14 +78,13 @@ export function packChannels(
     errors.push('size is invalid: width and height must be positive integers')
   }
 
-  const substituted: MapKind[] = []
   const resolved = [
-    resolveSource('r', recipe.r, planes, size, errors, substituted),
-    resolveSource('g', recipe.g, planes, size, errors, substituted),
-    resolveSource('b', recipe.b, planes, size, errors, substituted),
+    resolveSource('r', recipe.r, planes, size, errors),
+    resolveSource('g', recipe.g, planes, size, errors),
+    resolveSource('b', recipe.b, planes, size, errors),
     recipe.a === null
       ? { source: { kind: 'constant', value: 255 } as const }
-      : resolveSource('a', recipe.a, planes, size, errors, substituted),
+      : resolveSource('a', recipe.a, planes, size, errors),
   ]
 
   if (errors.length > 0) return { ok: false, errors }
@@ -102,5 +99,5 @@ export function packChannels(
     data[offset + 3] = sourceValue(resolved[3], pixel)
   }
 
-  return { ok: true, image: { width: size.width, height: size.height, data }, substituted }
+  return { ok: true, image: { width: size.width, height: size.height, data } }
 }

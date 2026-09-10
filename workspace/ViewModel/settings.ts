@@ -1,18 +1,8 @@
 import { destinationLine, packingSummaryLines } from './format.ts'
 import { buildProfileEditView } from './profileEdit.ts'
+import { RULE_LABELS } from './ruleLabels.ts'
 import type { RuleId } from '../Profile/types.ts'
 import type { AppState, RuleToggleVM, SettingsViewModel } from './types.ts'
-
-const ruleLabels: Record<RuleId, string> = {
-  resolution: '解像度',
-  powerOfTwo: '2の累乗',
-  documentFormat: 'ドキュメント形式',
-  requiredMaps: '必須マップ',
-  assetNaming: 'アセット名',
-  layerNaming: 'レイヤー名',
-  outputAlpha: '出力アルファ',
-  documentAlphaChannels: 'ドキュメントアルファチャンネル',
-}
 
 const ruleOrder: RuleId[] = [
   'resolution', 'powerOfTwo', 'documentFormat', 'requiredMaps',
@@ -22,7 +12,7 @@ const ruleOrder: RuleId[] = [
 function ruleToggles(state: AppState): RuleToggleVM[] {
   return ruleOrder.map((ruleId) => ({
     ruleId,
-    label: ruleLabels[ruleId],
+    label: RULE_LABELS[ruleId],
     severity: state.profile.ruleSeverity[ruleId],
     enabled: state.profile.ruleSeverity[ruleId] !== 'off',
   }))

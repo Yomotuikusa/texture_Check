@@ -1,6 +1,7 @@
 import { isDestructive } from '../Validation/types.ts'
 import type { MapKind } from '../Profile/types.ts'
 import { badgeFor, toneForSeverity } from './badge.ts'
+import { RULE_LABELS } from './ruleLabels.ts'
 import type {
   AppState,
   CheckViewModel,
@@ -69,6 +70,8 @@ function issueViews(state: AppState): IssueVM[] {
       badge: badgeFor(toneForSeverity(issue.severity)),
       title: issue.title,
       detail: issue.detail,
+      ruleLabel: RULE_LABELS[issue.ruleId] ?? issue.ruleId,
+      blocksExport: issue.blocksExport,
       expanded: state.expandedIssueIds.includes(issue.id),
       fixes,
       manualInstructions,

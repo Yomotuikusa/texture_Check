@@ -11,6 +11,12 @@ function profileButton(label: string, action: PanelAction, disabled = false): st
   return `<button ${actionAttr(action)}${disabled ? ' disabled' : ''}>${escapeHtml(label)}</button>`
 }
 
+function severityDisplay(severity: SettingsViewModel['ruleToggles'][number]['severity']): string {
+  if (severity === 'error') return '<span class="rule-severity tone-error">エラー</span>'
+  if (severity === 'warning') return '<span class="rule-severity tone-warn">警告</span>'
+  return '<span class="rule-severity muted">無効</span>'
+}
+
 export function renderSettingsTab(vm: SettingsViewModel): string {
   if (vm.editing) return `<section class="settings-tab">${renderProfileEditForm(vm.edit!)}</section>`
 
@@ -20,7 +26,7 @@ export function renderSettingsTab(vm: SettingsViewModel): string {
   }).join('')
   const rules = vm.ruleToggles.map((rule) => {
     const checked = rule.enabled ? ' checked' : ''
-    return `<label class="rule-row"><input type="checkbox"${checked} ${actionAttr({ type: 'toggleRule', ruleId: rule.ruleId })}><span>${escapeHtml(rule.label)}</span></label>`
+    return `<label class="rule-row"><input type="checkbox"${checked} ${actionAttr({ type: 'toggleRule', ruleId: rule.ruleId })}><span>${escapeHtml(rule.label)}</span>${severityDisplay(rule.severity)}</label>`
   }).join('')
   const packingLines = vm.packingSummaryLines.map((line) => `<p class="meta">${escapeHtml(line)}</p>`).join('')
   const profileActions = `<div class="actions profile-actions">${profileButton('複製して編集', { type: 'duplicateProfile' })}${profileButton('編集', { type: 'editProfile' }, !vm.currentIsUser)}${profileButton('削除', { type: 'deleteProfile' }, !vm.currentIsUser)}${profileButton('JSON書き出し', { type: 'exportProfileJson' })}${profileButton('JSON読み込み', { type: 'importProfileJson' })}</div>`

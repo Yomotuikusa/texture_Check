@@ -9,10 +9,10 @@ ViewModel から Photoshop UXP パネル用の HTML 文字列と CSS を作る�
 
 - `escape.ts`: HTML テキスト・属性値をエスケープする。
 - `actions.ts`: `data-action` に格納する PanelAction の JSON 直列化と安全な復元を行う。プロファイル複製・編集・削除・JSON 入出力、下書き編集、保存・キャンセルも扱う。
-- `style.ts`: ダークで縦長のパネル用 CSS を提供する。ホストの高さに合わせた flex レイアウトを組み、タブバーを固定表示したまま `.tab-content` のみ縦スクロールさせる。手動対応指示は Fix ボタンと区別した淡色・マーカーなしリストで表示する。
-- `check.ts`: CHECK ViewModel の概要、Issue アコーディオン、手動対応指示、Fix 操作を描画する。手動対応指示と Fix 操作は Issue が展開されている場合だけ出力する。
+- `style.ts`: ダークで縦長のパネル用 CSS を提供する。ホストの高さに合わせた flex レイアウトを組み、タブバーを固定表示したまま `.tab-content` のみ縦スクロールさせる。Issue 見出しの横並び・ルール名・書き出し不可表示と、ルール重大度の右寄せ表示も定義する。手動対応指示は Fix ボタンと区別した淡色・マーカーなしリストで表示する。
+- `check.ts`: CHECK ViewModel の概要、Issue アコーディオン、Issue のルール名と書き出しブロック表示、手動対応指示、Fix 操作を描画する。手動対応指示と Fix 操作は Issue が展開されている場合だけ出力する。
 - `export.ts`: EXPORT ViewModel の出力項目、Packing、進捗、結果と項目別の失敗理由を描画する。
-- `settings.ts`: SETTINGS ViewModel の Profile 選択、プロファイル操作ボタン、ルール、設定概要を描画する。編集中は編集フォームだけを描画する。
+- `settings.ts`: SETTINGS ViewModel の Profile 選択、プロファイル操作ボタン、ルールと重大度ラベル、設定概要を描画する。編集中は編集フォームだけを描画する。
 - `profileEdit.ts`: ProfileEditViewModel の各 FieldVM、出力、別名、packing チャンネル、エラーと保存・キャンセル操作を HTML に描画する。入力要素自身に空の editDraft アクションを付ける。
 - `shell.ts`: 3タブのタブバーと選択中タブの本体を描画する。
 - `index.ts`: PanelUI の公開インターフェイスを再エクスポートする。

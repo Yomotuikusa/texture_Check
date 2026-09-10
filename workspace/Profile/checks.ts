@@ -1,9 +1,6 @@
 import { normalizeMapName } from './normalize.ts'
-import type { MapKind } from './types.ts'
+import { MAP_KINDS, type MapKind } from './types.ts'
 
-const MAP_KINDS: readonly MapKind[] = [
-  'BaseColor', 'Normal', 'Roughness', 'Metallic', 'AO', 'Emissive', 'Opacity',
-]
 const EXTRACT_MODES = ['luminance', 'red'] as const
 const ALPHA_POLICIES = ['forbidden', 'allowed', 'required'] as const
 
@@ -120,6 +117,14 @@ export function checkOutputs(p: Record<string, unknown>): string[] {
         if (typeof indexValue !== 'number' || !Number.isInteger(indexValue)
           || !Array.isArray(packing) || indexValue < 0 || indexValue >= packing.length) {
           errors.push(`output ${String(key)} has an out-of-range recipeIndex`)
+        } else {
+          const recipe = packing[indexValue]
+          if (isRecord(recipe) && typeof recipe.outputKey === 'string'
+            && recipe.outputKey !== key) {
+            errors.push(
+              `output ${String(key)} uses packing[${indexValue}] whose outputKey is ${recipe.outputKey}`,
+            )
+          }
         }
       } else {
         errors.push(`${path}.source.kind is invalid`)

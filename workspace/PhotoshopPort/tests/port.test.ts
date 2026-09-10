@@ -19,7 +19,6 @@ function fix(kind: FixProposal['kind']): FixProposal {
     case 'exportRename': return { kind, label: 'rename', to: 'Rock_A' }
     case 'renameLayerGroup': return { kind, label: 'group', groupId: 3, to: 'Roughness' }
     case 'deleteAlphaChannel': return { kind, label: 'alpha', channelName: 'Alpha 1' }
-    case 'flipGreenChannel': return { kind, label: 'green', groupId: 3 }
     case 'createLayerGroup': return { kind, label: 'create', groupName: 'BaseColor' }
     case 'manual': return { kind, label: 'manual', instruction: 'Do it manually' }
   }
@@ -66,13 +65,11 @@ test('FakePhotoshop records successful mutations and configured failures', async
   const fake = new FakePhotoshop({ failOn: ['renameLayerGroup'] })
   await assert.rejects(() => fake.renameLayerGroup(3, 'Roughness'), /fail on renameLayerGroup/)
   await fake.deleteAlphaChannel('Alpha 1')
-  await fake.flipGreenChannel(3)
   assert.deepEqual(fake.mutations, [
     { method: 'deleteAlphaChannel', args: ['Alpha 1'] },
-    { method: 'flipGreenChannel', args: [3] },
   ])
   assert.deepEqual(fake.calls.map(({ method }) => method), [
-    'renameLayerGroup', 'deleteAlphaChannel', 'flipGreenChannel',
+    'renameLayerGroup', 'deleteAlphaChannel',
   ])
 })
 
@@ -149,13 +146,13 @@ test('applyFixes leaves a fresh base-equivalent override for an empty list', asy
 
 test('applyFixes applies all destructive kinds, continues after failure, and records error', async () => {
   const fake = new FakePhotoshop({ failOn: ['renameLayerGroup'] })
-  const fixes = [fix('renameLayerGroup'), fix('deleteAlphaChannel'), fix('flipGreenChannel'), fix('exportRename')]
+  const fixes = [fix('renameLayerGroup'), fix('deleteAlphaChannel'), fix('exportRename')]
   const result = await applyFixes(fake, fixes, { size: null, assetName: null }, { allowDestructive: true })
   assert.deepEqual(result.outcomes.map(({ result: outcome }) => outcome), [
-    'failed', 'applied', 'applied', 'applied',
+    'failed', 'applied', 'applied',
   ])
   assert.match(result.outcomes[0].error ?? '', /fail on renameLayerGroup/)
-  assert.deepEqual(fake.mutations.map(({ method }) => method), ['deleteAlphaChannel', 'flipGreenChannel'])
+  assert.deepEqual(fake.mutations.map(({ method }) => method), ['deleteAlphaChannel'])
   assert.equal(result.overrides.assetName, 'Rock_A')
 })
 

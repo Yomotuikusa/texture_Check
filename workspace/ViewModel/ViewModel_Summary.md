@@ -12,6 +12,8 @@
   FieldVM、ProfileEditViewModel、PackingEditVM などの編集フォーム型と SettingsViewModel.edit も定義する。
 - `badge.ts`: Tone と Severity を表示バッジへ変換する。
 - `format.ts`: 送出先と packing channel の共通表示を整形する。
+- `draftValues.ts`: draft 編集で共有する拒否結果、整数変換、MapKind 判定を提供する。
+- `editFields.ts`: 編集フォームの FieldVM 生成と、マップ表示ラベル・選択肢を提供する。
 - `check.ts`: 検証結果、マップ行、Issue、Fix、活性条件から CHECK を組み立てる。Issue にはルール名と書き出しブロック状態も渡す。`manual` Fix は実行用 Fix から除外して指示文へ変換し、残った Fix の元添字を保持する。ドキュメント未オープン時は Issue と安全な Fix を表示・活性化しない。
 - `export.ts`: ExportPlan の項目、packing、進捗、直近結果（項目別の失敗理由を含む）から EXPORT を組み立てる。
 - `settings.ts`: Profile、ルール設定、packing、送出先から SETTINGS を組み立てる。
@@ -34,16 +36,17 @@
 - `packingDraft.ts`: packing の index、チャンネル種別、map/extract/invert/fallback/value を検査して
   不変更新する。kind の切り替えでは map/constant の既定値を作り、none は alpha チャンネルだけ許可する。
   constant への切り替えは常に value 0 へ初期化する。
-- `index.ts`: 公開インターフェイスを再エクスポートする。
+- `index.ts`: 公開インターフェイスを再エクスポートする。`draftValues.ts` と `editFields.ts` は内部共有モジュールとして公開面に追加しない。
 - `tests/fixtures.ts`: ViewModel テスト用の状態・Profile・計画を作る。
 - `tests/*.test.ts`: バッジと3タブの表示契約、Profile 下書きリデューサの変換・不変性契約を検証する。
 
 ## 公開インターフェイス
 
-`index.ts` から型、`badgeFor`、`toneForSeverity`、`buildCheckView`、
-`buildExportView`、`buildSettingsView`、`buildProfileEditView`、`buildPackingEditViews` を公開する。
-下書き編集は `profileDraft.ts` の `applyDraftEdit`、packing 編集は `packingDraft.ts` の
-`applyPackingEdit` で提供する。`SettingsViewModel.edit` は draft があるときの編集ビューである。
+アプリケーションから利用される公開インターフェイスは、`main.ts` が使う `AppState`、
+`buildCheckView`、`buildExportView`、`buildSettingsView` と、`profileActions.ts` が使う
+`applyDraftEdit` である。`index.ts` は ViewModel の型と各表示構築関数を再エクスポートし、
+packing 編集は `packingDraft.ts` の `applyPackingEdit` で提供する。`SettingsViewModel.edit`
+は draft があるときの編集ビューである。
 
 ## 他機能との関係
 

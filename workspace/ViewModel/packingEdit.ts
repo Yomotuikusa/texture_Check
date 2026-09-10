@@ -1,32 +1,13 @@
-import type { MapKind, PackingRecipe } from '../Profile/types.ts'
+import type { PackingRecipe } from '../Profile/types.ts'
 import { channelDescription } from './format.ts'
+import { MAP_OPTIONS, field } from './editFields.ts'
 import type { ChannelEditVM, FieldVM, PackingEditVM } from './types.ts'
 
-const MAP_KINDS: readonly MapKind[] = [
-  'BaseColor', 'Normal', 'Roughness', 'Metallic', 'AO', 'Emissive', 'Opacity',
-]
-const MAP_LABELS: Record<MapKind, string> = {
-  BaseColor: 'ベースカラー', Normal: 'ノーマル', Roughness: 'ラフネス', Metallic: 'メタリック',
-  AO: 'AO', Emissive: 'エミッシブ', Opacity: '不透明度',
-}
 const CHANNELS = ['r', 'g', 'b', 'a'] as const
-const MAP_OPTIONS = MAP_KINDS.map((value) => ({ value, label: MAP_LABELS[value] }))
 const EXTRACT_OPTIONS = [
   { value: 'luminance', label: '輝度' },
   { value: 'red', label: 'R' },
 ]
-
-function field(
-  name: string,
-  label: string,
-  kind: FieldVM['kind'],
-  value: string,
-  options?: { value: string; label: string }[],
-): FieldVM {
-  return options === undefined ? { field: name, label, kind, value } : {
-    field: name, label, kind, value, options,
-  }
-}
 
 function kindOptions(includeNone: boolean): { value: string; label: string }[] {
   const options = [

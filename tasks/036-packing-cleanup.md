@@ -6,7 +6,7 @@ depends_on: [031]
 owns: [Packing/pack.ts, Packing/extract.ts, Packing/convert.ts, Packing/sourceImage.ts, Packing/index.ts, Packing/tests/packing.test.ts, Packing/Packing_Summary.md, PhotoshopPort/export.ts, PhotoshopPort/PhotoshopPort_Summary.md]
 reads: [Packing/types.ts, Profile/types.ts, ExportPlan/plan.ts, ExportPlan/types.ts, ViewModel/export.ts, PhotoshopPort/tests/port.test.ts, PhotoshopPort/tests/encode.test.ts]
 verify: node --test Packing/tests/packing.test.ts PhotoshopPort/tests/port.test.ts PhotoshopPort/tests/encode.test.ts
-status: todo
+status: done
 ---
 
 ## 目的

@@ -6,7 +6,7 @@ depends_on: [030]
 owns: [Validation/types.ts, Validation/tests/rules.test.ts, Validation/Validation_Summary.md, PhotoshopPort/port.ts, PhotoshopPort/fake.ts, PhotoshopPort/fixes.ts, PhotoshopPort/tests/port.test.ts, PhotoshopPort/PhotoshopPort_Summary.md, PluginShell/uxpDocument.ts, PluginShell/uxpPort.ts, PluginShell/PluginShell_Summary.md]
 reads: [Validation/engine.ts, Validation/rules/alpha.ts, Validation/rules/layerNaming.ts, PluginShell/actions.ts, PluginShell/tests/fixOutcome.test.ts, PluginShell/uxpPixels.ts]
 verify: node --test Validation/tests/rules.test.ts PhotoshopPort/tests/port.test.ts PluginShell/tests/uxpDocument.test.ts PluginShell/tests/fixOutcome.test.ts PluginShell/tests/actions.test.ts
-status: todo
+status: done
 ---
 
 ## 目的

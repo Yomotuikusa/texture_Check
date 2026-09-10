@@ -6,7 +6,7 @@ depends_on: [034, 035]
 owns: [ViewModel/draftValues.ts, ViewModel/editFields.ts, ViewModel/profileDraft.ts, ViewModel/packingDraft.ts, ViewModel/profileEdit.ts, ViewModel/packingEdit.ts, ViewModel/settings.ts, ViewModel/format.ts, ViewModel/index.ts, ViewModel/tests/shared.test.ts, ViewModel/ViewModel_Summary.md]
 reads: [Profile/types.ts, Profile/Profile_Summary.md, ViewModel/ruleLabels.ts, ViewModel/types.ts, ViewModel/tests/profileDraft.test.ts, ViewModel/tests/profileEdit.test.ts, ViewModel/tests/settings.test.ts, PluginShell/profileActions.ts, PluginShell/main.ts]
 verify: node --test ViewModel/tests/shared.test.ts ViewModel/tests/profileDraft.test.ts ViewModel/tests/profileEdit.test.ts ViewModel/tests/settings.test.ts ViewModel/tests/check.test.ts ViewModel/tests/export.test.ts ViewModel/tests/badge.test.ts ViewModel/tests/issueFlags.test.ts
-status: todo
+status: done
 ---
 
 ## 目的

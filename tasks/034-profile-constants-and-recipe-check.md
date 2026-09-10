@@ -6,7 +6,7 @@ depends_on: []
 owns: [Profile/types.ts, Profile/checks.ts, Profile/ruleChecks.ts, Profile/tests/constants.test.ts, Profile/Profile_Summary.md]
 reads: [Profile/index.ts, Profile/validate.ts, Profile/builtins.ts, Profile/tests/profile.test.ts, Profile/tests/policy.test.ts, Validation/engine.ts]
 verify: node --test Profile/tests/constants.test.ts Profile/tests/profile.test.ts Profile/tests/policy.test.ts
-status: todo
+status: done
 ---
 
 ## 目的

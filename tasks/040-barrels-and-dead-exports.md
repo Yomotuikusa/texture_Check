@@ -6,7 +6,7 @@ depends_on: [033, 037, 038, 039]
 owns: [ExportPlan/plan.ts, ExportPlan/ExportPlan_Summary.md, Validation/rules/assetNaming.ts, Validation/Validation_Summary.md, PhotoshopPort/export.ts, PhotoshopPort/PhotoshopPort_Summary.md, Naming/Naming_Summary.md, Packing/Packing_Summary.md, Profile/index.ts, Profile/Profile_Summary.md, ViewModel/types.ts, ViewModel/ViewModel_Summary.md, PluginShell/uxpEncode.ts, PluginShell/build.mjs, PluginShell/tests/build.test.ts, PluginShell/PluginShell_Summary.md]
 reads: [Naming/index.ts, Packing/index.ts, PluginShell/manifestCheck.ts, PluginShell/manifest.json, PluginShell/tests/manifest.test.ts, PluginShell/tests/uxpEncode.test.ts, Profile/tests/profile.test.ts, Profile/tests/policy.test.ts, PluginShell/main.ts]
 verify: node --test "*/tests/*.test.ts"
-status: todo
+status: done
 ---
 
 ## 目的

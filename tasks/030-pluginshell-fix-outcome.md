@@ -6,7 +6,7 @@ depends_on: []
 owns: [PluginShell/actions.ts, PluginShell/tests/fixOutcome.test.ts, PluginShell/PluginShell_Summary.md]
 reads: [PhotoshopPort/fixes.ts, PhotoshopPort/fake.ts, PhotoshopPort/PhotoshopPort_Summary.md, PluginShell/state.ts, PluginShell/tests/actions.test.ts, Validation/types.ts]
 verify: node --test PluginShell/tests/fixOutcome.test.ts PluginShell/tests/actions.test.ts
-status: todo
+status: done
 ---
 
 ## 目的

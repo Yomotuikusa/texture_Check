@@ -6,7 +6,7 @@ depends_on: [031]
 owns: [Validation/rules/edgeSize.ts, Validation/rules/resolution.ts, Validation/rules/powerOfTwo.ts, Validation/tests/edgeSize.test.ts, Validation/Validation_Summary.md]
 reads: [Validation/types.ts, Validation/engine.ts, Validation/tests/rules.test.ts, Validation/tests/policyRules.test.ts, Validation/tests/fixtures.ts, Profile/types.ts, Profile/builtins.ts]
 verify: node --test Validation/tests/edgeSize.test.ts Validation/tests/rules.test.ts Validation/tests/policyRules.test.ts Validation/tests/engine.test.ts
-status: todo
+status: done
 ---
 
 ## 目的

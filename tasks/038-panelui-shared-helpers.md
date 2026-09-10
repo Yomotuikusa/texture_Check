@@ -6,7 +6,7 @@ depends_on: [034, 035]
 owns: [PanelUI/markup.ts, PanelUI/check.ts, PanelUI/export.ts, PanelUI/settings.ts, PanelUI/profileEdit.ts, PanelUI/shell.ts, PanelUI/actions.ts, PanelUI/tests/markup.test.ts, PanelUI/PanelUI_Summary.md]
 reads: [PanelUI/escape.ts, PanelUI/index.ts, PanelUI/tests/render.test.ts, PanelUI/tests/actions.test.ts, PanelUI/tests/fixtures.ts, Profile/types.ts, ViewModel/types.ts]
 verify: node --test PanelUI/tests/markup.test.ts PanelUI/tests/render.test.ts PanelUI/tests/actions.test.ts PanelUI/tests/profileEdit.test.ts PanelUI/tests/escape.test.ts
-status: todo
+status: done
 ---
 
 ## 目的

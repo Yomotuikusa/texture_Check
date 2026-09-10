@@ -6,7 +6,7 @@ depends_on: []
 owns: [ViewModel/types.ts, ViewModel/ruleLabels.ts, ViewModel/settings.ts, ViewModel/check.ts, ViewModel/tests/check.test.ts, ViewModel/tests/issueFlags.test.ts, ViewModel/ViewModel_Summary.md, PanelUI/settings.ts, PanelUI/check.ts, PanelUI/style.ts, PanelUI/tests/render.test.ts, PanelUI/PanelUI_Summary.md]
 reads: [Validation/types.ts, Validation/engine.ts, Profile/types.ts, ViewModel/badge.ts, ViewModel/profileEdit.ts, ViewModel/tests/fixtures.ts, ViewModel/tests/settings.test.ts, PanelUI/escape.ts, PanelUI/tests/fixtures.ts, PluginShell/state.ts]
 verify: node --test ViewModel/tests/check.test.ts ViewModel/tests/issueFlags.test.ts ViewModel/tests/settings.test.ts PanelUI/tests/render.test.ts
-status: todo
+status: done
 ---
 
 ## 目的

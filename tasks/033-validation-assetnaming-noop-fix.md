@@ -6,7 +6,7 @@ depends_on: [032]
 owns: [Validation/rules/assetNaming.ts, Validation/tests/assetNamingFix.test.ts, Validation/Validation_Summary.md]
 reads: [Naming/assetName.ts, Naming/types.ts, Naming/tests/naming.test.ts, Validation/types.ts, Validation/tests/rules.test.ts, Validation/tests/fixtures.ts]
 verify: node --test Validation/tests/assetNamingFix.test.ts Validation/tests/rules.test.ts
-status: todo
+status: done
 ---
 
 ## 目的

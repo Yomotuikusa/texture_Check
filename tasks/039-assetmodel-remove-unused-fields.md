@@ -3,10 +3,10 @@ id: 039
 title: 誰も読まない LayerGroupInfo.visible と DocumentSnapshot.filePath を撤去する
 feature: AssetModel
 depends_on: [031, 036]
-owns: [AssetModel/types.ts, AssetModel/tests/assetModel.test.ts, AssetModel/AssetModel_Summary.md, Validation/tests/fixtures.ts, Validation/tests/policyRules.test.ts, ExportPlan/tests/fixtures.ts, ViewModel/tests/fixtures.ts, PluginShell/uxpDocument.ts, PluginShell/tests/actions.test.ts, PluginShell/tests/state.test.ts, PluginShell/PluginShell_Summary.md, PhotoshopPort/tests/port.test.ts]
+owns: [AssetModel/types.ts, AssetModel/tests/assetModel.test.ts, AssetModel/AssetModel_Summary.md, Validation/tests/fixtures.ts, Validation/tests/policyRules.test.ts, ExportPlan/tests/fixtures.ts, ViewModel/tests/fixtures.ts, PluginShell/uxpDocument.ts, PluginShell/tests/actions.test.ts, PluginShell/tests/state.test.ts, PluginShell/PluginShell_Summary.md, PhotoshopPort/tests/port.test.ts, PluginShell/tests/fixOutcome.test.ts, Validation/Validation_Summary.md, Validation/rules/edgeSize.ts, Validation/rules/powerOfTwo.ts, Validation/rules/powerOfTwoMath.ts]
 reads: [AssetModel/textureSet.ts, AssetModel/assetName.ts, PluginShell/tests/uxpDocument.test.ts, Validation/rules/layerNaming.ts, Validation/rules/alpha.ts]
 verify: node --test "*/tests/*.test.ts"
-status: todo
+status: done
 ---
 
 ## 目的
@@ -33,6 +33,8 @@ Photoshop から取得してスナップショットに入れるが、workspace 
   - `ViewModel/tests/fixtures.ts:8, 15`
   - `PluginShell/tests/actions.test.ts:13`、`PluginShell/tests/state.test.ts:17`
   - `PhotoshopPort/tests/port.test.ts:240`
+  - `PluginShell/tests/fixOutcome.test.ts:12` (`filePath: null`)、`:15` (`visible: true`)。
+    task 030 が追加したフィクスチャ。
   - `PluginShell/uxpDocument.ts:21-33` (`groupInfo` の `visible`)、`:145-153`
     (`filePath` の計算と格納)
 - `uxpDocument.ts:145-148` では `filePath` を `fileName` の判定
@@ -48,8 +50,33 @@ Photoshop から取得してスナップショットに入れるが、workspace 
 - task 031 で `uxpDocument.ts` から `flipGreenChannel` が消えているので、行数には余裕がある。
 - verify は全テストを走らせる(型は node の type-stripping では検査されないため、
   撤去漏れは `grep` の振る舞い行で確認する)。
+- **main には task 032 が持ち込んだ循環 import がある**: `Validation/rules/powerOfTwo.ts:2` が
+  `edgeSize.ts` の `recommendedEdge` を、`edgeSize.ts:2` が `powerOfTwo.ts` の
+  `isPowerOfTwo` / `roundToPowerOfTwo` を相互に import している。`PluginShell/build.mjs:133` が
+  バンドル時に循環を検出して throw するため、このままでは `PluginShell/tests/build.test.ts` の
+  3 件が落ち、verify(全テスト)が通らない。このタスクで同時に解消する。解消方法は
+  インターフェイス契約に示す(`powerOfTwoMath.ts` を新設し、`powerOfTwo.ts` は再エクスポートで
+  公開インターフェイスを維持する)。
+- 前回の実行分のワークツリー(`.worktrees/039`)には上記をすべて満たした差分が verify 合格の
+  状態で残っている。再実行時にそれが引き継がれていれば、そのまま採用してよい。
 
 ## インターフェイス契約
+
+```ts
+// Validation/rules/powerOfTwoMath.ts (新設。powerOfTwo.ts から本体をそのまま移動する)
+export function isPowerOfTwo(v: number): boolean
+/** 2 の累乗への丸め。nearest の同距離は小さい値を選ぶ。 */
+export function roundToPowerOfTwo(v: number, mode: 'down' | 'up' | 'nearest'): number
+
+// Validation/rules/powerOfTwo.ts (本体を powerOfTwoMath.ts へ移し、再エクスポートで互換を保つ)
+import { recommendedEdge } from './edgeSize.ts'
+import { isPowerOfTwo, roundToPowerOfTwo } from './powerOfTwoMath.ts'
+export { isPowerOfTwo, roundToPowerOfTwo } from './powerOfTwoMath.ts'
+export const powerOfTwoRule: Rule   // 変更なし
+
+// Validation/rules/edgeSize.ts (import 元だけ powerOfTwoMath.ts に変える。他は変更なし)
+import { isPowerOfTwo, roundToPowerOfTwo } from './powerOfTwoMath.ts'
+```
 
 ```ts
 // AssetModel/types.ts (visible / filePath を削除。他は変更なし)
@@ -86,6 +113,8 @@ export interface DocumentSnapshot {
 | `uxpDocument.ts` の `getDocumentSnapshot` | `document.path` が非空文字列なら `fileName` に `document.name`、それ以外は `null`(現行どおり) |
 | `node --test "*/tests/*.test.ts"` | 全件成功 |
 | `AssetModel/tests/assetModel.test.ts` | `visible` を設定するコードが無く、空入力のテストが残っている |
+| `PluginShell/tests/build.test.ts` | 3 件とも成功(循環 import が無い) |
+| `Validation/rules/edgeSize.ts` | `./powerOfTwo.ts` を import していない |
 
 ## やらないこと
 
@@ -94,6 +123,9 @@ export interface DocumentSnapshot {
   `visible` を再導入し、読む側を先に作る)。
 - `AssetModel/textureSet.ts` / `assetName.ts` のロジックを変えない。
 - `Bounds` / `DuplicateMatch` 等、他の型は変えない。
+- `powerOfTwoRule` / `recommendedEdge` の振る舞いと、`isPowerOfTwo` / `roundToPowerOfTwo` の
+  中身は変えない(ファイルを移すだけ)。`powerOfTwo.ts` からの import を使っている既存コードは
+  そのままで動く。
 
 ## 完了条件
 - [ ] owns: に挙げたファイルだけを変更している
@@ -101,5 +133,6 @@ export interface DocumentSnapshot {
 - [ ] 振る舞い表の全行を満たし、全テストが通る
 - [ ] AssetModel_Summary.md の対応表から `filePath` 行と可視性の記述を削除し、
       PluginShell_Summary.md の該当記述も更新している
+- [ ] Validation_Summary.md のファイル一覧に `rules/powerOfTwoMath.ts` の行を追加している
 - [ ] すべてのファイルが300行以内
 - [ ] verify: に書いたコマンドが成功する

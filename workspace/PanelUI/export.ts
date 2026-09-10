@@ -1,14 +1,6 @@
-import { serializeAction, type PanelAction } from './actions.ts'
-import { escapeAttr, escapeHtml } from './escape.ts'
+import { escapeHtml } from './escape.ts'
+import { actionAttr, toneClass } from './markup.ts'
 import type { ExportRowVM, ExportViewModel, PackingVM } from '../ViewModel/types.ts'
-
-function actionAttr(action: PanelAction): string {
-  return `data-action="${escapeAttr(serializeAction(action))}"`
-}
-
-function toneClass(tone: string): string {
-  return `tone-${escapeAttr(tone)}`
-}
 
 function renderPacking(packing: PackingVM): string {
   const rows = packing.rows.map((row) => `<div class="packing-row"><span class="packing-channel">${escapeHtml(row.channel)}</span><span>${escapeHtml(row.description)}</span></div>`).join('')

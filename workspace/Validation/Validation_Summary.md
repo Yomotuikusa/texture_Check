@@ -48,7 +48,7 @@ warning / `blocksExport: false` に降格する。元から warning / info の I
 `documentFormat:bitDepth` は Profile の `bitsPerChannel` と現在値が異なる場合に発生し、
 detail に現在値と期待値を含める。
 
-Normal Map の DirectX/OpenGL 判定や `flipGreenChannel` の生成は行わない。
+Normal Map の DirectX/OpenGL 判定は行わない。生成元のない `flipGreenChannel` Fix は撤去済み。
 
 ## 他機能との関係
 

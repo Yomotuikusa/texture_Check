@@ -1,11 +1,8 @@
-import { serializeAction, type PanelAction } from './actions.ts'
+import type { PanelAction } from './actions.ts'
 import { escapeAttr, escapeHtml } from './escape.ts'
+import { actionAttr } from './markup.ts'
 import { renderProfileEditForm } from './profileEdit.ts'
 import type { SettingsViewModel } from '../ViewModel/types.ts'
-
-function actionAttr(action: PanelAction): string {
-  return `data-action="${escapeAttr(serializeAction(action))}"`
-}
 
 function profileButton(label: string, action: PanelAction, disabled = false): string {
   return `<button ${actionAttr(action)}${disabled ? ' disabled' : ''}>${escapeHtml(label)}</button>`

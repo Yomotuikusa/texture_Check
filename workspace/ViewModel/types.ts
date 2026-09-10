@@ -47,6 +47,10 @@ export interface IssueVM {
   badge: BadgeVM
   title: string
   detail: string
+  /** RULE_LABELS[issue.ruleId]、未知の ruleId では ruleId 自体 */
+  ruleLabel: string
+  /** Issue.blocksExport をそのまま保持する */
+  blocksExport: boolean
   expanded: boolean
   /** kind:'manual' を含まない。fixIndex は Issue.fixes 内の元の添字を保つ。 */
   fixes: FixVM[]

@@ -9,8 +9,9 @@
 
 - `types.ts`: Issue、FixProposal、Rule、ValidationResult と破壊性判定を定義する。
 - `engine.ts`: Profile の `ruleSeverity` に従ってルールを実行し、重大度の上限を適用したうえで件数と `canExport` を集計する。
-- `rules/resolution.ts`: Profile の最小・最大サイズ、許可解像度、正方形要件を検査する。
-- `rules/powerOfTwo.ts`: 2 の累乗要件と書き出し時の丸めを検査する。
+- `rules/edgeSize.ts`: Profile の最大サイズ、許可解像度、2 の累乗要件を満たす推奨辺長を計算する。
+- `rules/resolution.ts`: Profile の最小・最大サイズ、許可解像度、正方形要件を検査する。`exportResize` は `recommendedEdge` による推奨サイズを提案する。
+- `rules/powerOfTwo.ts`: 2 の累乗要件を検査する。`exportResize` は `recommendedEdge` による推奨サイズを提案する。
 - `rules/documentFormat.ts`: RGB と Profile が期待するビット深度を検査する。
 - `rules/requiredMaps.ts`: 必須マップの不足を検査する。
 - `rules/assetNaming.ts`: アセット名の規則と書き出し名候補を検査する。
@@ -18,6 +19,7 @@
 - `rules/alpha.ts`: 出力アルファとドキュメント追加チャンネルを検査する。
 - `index.ts`: 型とエンジンだけを公開する。
 - `tests/fixtures.ts`: テスト用の snapshot、TextureSet、Profile を組み立てる。
+- `tests/edgeSize.test.ts`: 推奨辺長の候補選択、丸め、各ルール間の提案一致を検証する。
 - `tests/rules.test.ts`: 各ルールと Fix の振る舞いを検証する。
 - `tests/engine.test.ts`: 有効化、順序、集計、書き出し可否を検証する。
 - `tests/policyRules.test.ts`: ルール重大度、許可解像度、正方形、ビット深度のポリシーを検証する。
@@ -32,8 +34,8 @@
 
 | RuleId | severity / blocksExport | 生成する Fix |
 | --- | --- | --- |
-| `resolution` | 上限超過: warning / false、下限未満: error / true、許可外: warning / false、空の許可解像度: error / true、非正方形: error / true | `exportResize`（上限クランプ・許可解像度への丸め）、`manual`（下限・空設定・正方形） |
-| `powerOfTwo` | warning / false | `exportResize`（指定モードで丸め、maxSize でクランプ） |
+| `resolution` | 上限超過: warning / false、下限未満: error / true、許可外: warning / false、空の許可解像度: error / true、非正方形: error / true | `exportResize`（`recommendedEdge` による推奨サイズ）、`manual`（下限・空設定・正方形） |
+| `powerOfTwo` | warning / false | `exportResize`（`recommendedEdge` による推奨サイズ） |
 | `documentFormat` | 色モード: error / true、bit depth: warning / false | 色モードのみ `manual` |
 | `requiredMaps` | error / false | 不足マップごとに `createLayerGroup`（`groupName` はマップ名） |
 | `assetNaming` | warning / false | 正規化候補があれば `exportRename`、不足トークンがあれば `manual` |

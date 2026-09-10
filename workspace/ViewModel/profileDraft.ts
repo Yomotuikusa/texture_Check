@@ -1,6 +1,8 @@
 import { normalizeMapName } from '../Profile/normalize.ts'
+import { MAP_KINDS, RULE_IDS } from '../Profile/types.ts'
 import type { MapKind, Profile, RuleId, RuleSeverity } from '../Profile/types.ts'
 import { applyPackingEdit } from './packingDraft.ts'
+import { integer, invalid, isMapKind } from './draftValues.ts'
 
 export type DraftField = string
 
@@ -9,26 +11,7 @@ export interface DraftEditResult {
   error: string | null
 }
 
-const MAP_KINDS: readonly MapKind[] = [
-  'BaseColor', 'Normal', 'Roughness', 'Metallic', 'AO', 'Emissive', 'Opacity',
-]
-const RULE_IDS: readonly RuleId[] = [
-  'resolution', 'powerOfTwo', 'documentFormat', 'requiredMaps',
-  'assetNaming', 'layerNaming', 'outputAlpha', 'documentAlphaChannels',
-]
 const SEVERITIES: readonly RuleSeverity[] = ['error', 'warning', 'off']
-
-function invalid(draft: Profile, error: string): DraftEditResult {
-  return { draft, error }
-}
-
-function integer(field: string, value: string): number | string {
-  return /^-?\d+$/.test(value) ? Number(value) : `${field} must be an integer`
-}
-
-function isMapKind(value: string): value is MapKind {
-  return MAP_KINDS.includes(value as MapKind)
-}
 
 function orderedMaps(required: MapKind[], optional: MapKind[]): [MapKind[], MapKind[]] {
   return [

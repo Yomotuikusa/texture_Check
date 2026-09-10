@@ -1,30 +1,9 @@
-import type { MapKind, Profile, RuleId } from '../Profile/types.ts'
+import { MAP_KINDS, RULE_IDS } from '../Profile/types.ts'
+import type { Profile } from '../Profile/types.ts'
 import { buildPackingEditViews } from './packingEdit.ts'
+import { MAP_LABELS, MAP_OPTIONS, field } from './editFields.ts'
+import { RULE_LABELS } from './ruleLabels.ts'
 import type { FieldVM, ProfileEditViewModel } from './types.ts'
-
-const MAP_KINDS: readonly MapKind[] = [
-  'BaseColor', 'Normal', 'Roughness', 'Metallic', 'AO', 'Emissive', 'Opacity',
-]
-const RULE_IDS: readonly RuleId[] = [
-  'resolution', 'powerOfTwo', 'documentFormat', 'requiredMaps',
-  'assetNaming', 'layerNaming', 'outputAlpha', 'documentAlphaChannels',
-]
-const RULE_LABELS: Record<RuleId, string> = {
-  resolution: '解像度',
-  powerOfTwo: '2の累乗',
-  documentFormat: 'ドキュメント形式',
-  requiredMaps: '必須マップ',
-  assetNaming: 'アセット名',
-  layerNaming: 'レイヤー名',
-  outputAlpha: '出力アルファ',
-  documentAlphaChannels: 'ドキュメントアルファチャンネル',
-}
-const MAP_LABELS: Record<MapKind, string> = {
-  BaseColor: 'ベースカラー', Normal: 'ノーマル', Roughness: 'ラフネス', Metallic: 'メタリック',
-  AO: 'AO', Emissive: 'エミッシブ', Opacity: '不透明度',
-}
-
-const MAP_OPTIONS = MAP_KINDS.map((value) => ({ value, label: MAP_LABELS[value] }))
 const MAP_STATUS_OPTIONS = [
   { value: 'required', label: '必須' },
   { value: 'optional', label: '任意' },
@@ -35,18 +14,6 @@ const RULE_OPTIONS = [
   { value: 'warning', label: '警告' },
   { value: 'off', label: '無効' },
 ]
-
-function field(
-  name: string,
-  label: string,
-  kind: FieldVM['kind'],
-  value: string,
-  options?: { value: string; label: string }[],
-): FieldVM {
-  return options === undefined ? { field: name, label, kind, value } : {
-    field: name, label, kind, value, options,
-  }
-}
 
 function selectOptions(values: { value: string; label: string }[]): { value: string; label: string }[] {
   return values.map((option) => ({ ...option }))

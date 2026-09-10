@@ -1,14 +1,6 @@
-import { serializeAction, type PanelAction } from './actions.ts'
 import { escapeAttr, escapeHtml } from './escape.ts'
+import { actionAttr, toneClass } from './markup.ts'
 import type { CheckViewModel, IssueVM, TextureRowVM } from '../ViewModel/types.ts'
-
-function actionAttr(action: PanelAction): string {
-  return `data-action="${escapeAttr(serializeAction(action))}"`
-}
-
-function toneClass(tone: string): string {
-  return `tone-${escapeAttr(tone)}`
-}
 
 function renderTextureRow(row: TextureRowVM): string {
   return `<div class="texture-row"><div class="row-main"><span class="badge ${toneClass(row.badge.tone)}">${escapeHtml(row.badge.symbol)}</span><strong>${escapeHtml(row.label)}</strong><span class="note">${escapeHtml(row.note)}</span></div></div>`

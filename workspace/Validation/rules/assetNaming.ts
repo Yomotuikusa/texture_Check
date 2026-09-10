@@ -1,4 +1,4 @@
-import { checkAssetName, suggestAssetName } from '../../Naming/assetName.ts'
+import { checkAssetName, suggestAssetName } from '../../Naming/index.ts'
 import type { Rule } from '../types.ts'
 
 export const assetNamingRule: Rule = ({ textureSet, profile }) => {

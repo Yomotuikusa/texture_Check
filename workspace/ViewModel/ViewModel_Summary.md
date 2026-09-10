@@ -46,7 +46,8 @@
 `buildCheckView`、`buildExportView`、`buildSettingsView` と、`profileActions.ts` が使う
 `applyDraftEdit` である。`index.ts` は ViewModel の型と各表示構築関数を再エクスポートし、
 packing 編集は `packingDraft.ts` の `applyPackingEdit` で提供する。`SettingsViewModel.edit`
-は draft があるときの編集ビューである。
+は draft があるときの編集ビューである。`Issue`、`Severity` は `Validation/types.ts` から
+直接 import する型で、ViewModel からは再エクスポートしない。
 
 ## 他機能との関係
 

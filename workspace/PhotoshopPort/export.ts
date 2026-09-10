@@ -1,6 +1,4 @@
-import { extractPlane } from '../Packing/extract.ts'
-import { packChannels } from '../Packing/pack.ts'
-import { toRgba } from '../Packing/convert.ts'
+import { extractPlane, packChannels, toRgba } from '../Packing/index.ts'
 import type { MapKind, ChannelSource } from '../Profile/types.ts'
 import type { ExportItem, ExportPlan } from '../ExportPlan/types.ts'
 import type { Plane } from '../Packing/types.ts'

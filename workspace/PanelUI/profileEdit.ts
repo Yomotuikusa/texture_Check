@@ -1,14 +1,10 @@
-import { serializeAction, type PanelAction } from './actions.ts'
 import { escapeAttr, escapeHtml } from './escape.ts'
+import { actionAttr } from './markup.ts'
 import type {
   FieldVM,
   PackingEditVM,
   ProfileEditViewModel,
 } from '../ViewModel/types.ts'
-
-function actionAttr(action: PanelAction): string {
-  return `data-action="${escapeAttr(serializeAction(action))}"`
-}
 
 function editAction(field: string): string {
   return actionAttr({ type: 'editDraft', field, value: '' })

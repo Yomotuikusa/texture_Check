@@ -1,5 +1,5 @@
 import type { Profile } from '../../Profile/types.ts'
-import { isPowerOfTwo, roundToPowerOfTwo } from './powerOfTwo.ts'
+import { isPowerOfTwo, roundToPowerOfTwo } from './powerOfTwoMath.ts'
 
 /**
  * Profile の解像度制約を満たす、書き出し時に推奨する1辺の長さを返す。

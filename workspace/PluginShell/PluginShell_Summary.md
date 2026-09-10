@@ -62,8 +62,27 @@ UXP 依存を PluginShell のアクションへ注入する。
   `Entry.getMetadata()` を使う。保存済み判定は `document.path` の有無で行い、ネイティブの
   POSIX/Windowsドライブ/UNC パスは各要素を URL エンコードして file URL に変換する
   （既存の file URL も再エンコードして `#` や `?` をパスとして保持する）。
-- `readGroupPixels`: `imaging.getPixels({ documentID, layerID, targetSize, applyAlpha: false })`。
+- `readGroupPixels`: `imaging.getPixels({ documentID, targetSize, applyAlpha: false })`。
   戻り値の `imageData` 本体を `uxpPixels.ts` で `SourceImage` へ正規化し、`dispose()` を必ず呼ぶ。
+  UXP の Imaging API には実機で確認した制約が2つあり、実装はその両方を回避している。
+  - **modal スコープ内でしか呼べない**。全体を `core.executeAsModal` (`modal()` ヘルパ)
+    で包む。包まないと全項目が
+    `The requested functionality is only allowed from inside a modal scope.` で失敗する。
+    `modal()` はコールバックの戻り値をそのまま返す総称ヘルパで、`renameLayerGroup` /
+    `createLayerGroup` / `deleteAlphaChannel` / `flipGreenChannel` も同じ経路を使う。
+    `runExport` は modal の外から項目ごとに呼ぶので、modal がネストすることはない。
+  - **`layerID` にグループレイヤーを渡せない**(`Error. Unsupported layer type`)。
+    そのため `withOnlyGroupVisible()` で最上位レイヤーのうち対象グループだけを可視にし、
+    `layerID` を指定せずドキュメント合成として読む。可視状態は `finally` で必ず復元する
+    (Photoshop の既定設定では可視状態の切り替えは履歴に残らない)。
+    合成はキャンバス全体を対象とするので、グループの bounds が小さくても
+    出力は必ず `targetSize` になる。
+  - 対象は `snapshot.topLevelGroups` 由来の最上位グループに限る。可視状態による分離が
+    成り立つのが最上位だけなので、`document.layers` から直接引く
+    (`findLayer` の再帰探索は使わない)。
+  - **未解決**: `flipGreenChannel` は今も `layerID` にグループを渡しており、
+    同じ `Unsupported layer type` で失敗する。グループへ `putPixels` はできないため、
+    修正には別の方式(対象を pixel レイヤーに限る等)の検討が必要。
 - `encodeImage` (PNG): `png.ts` の自前エンコーダ。imaging は呼ばない。
 - `encodeImage` (JPEG): `stripAlpha` で RGB interleave に変換し、
   `imaging.createImageDataFromBuffer(buffer, { width, height, components: 3,

@@ -96,9 +96,9 @@ function findLayer(document: any, groupId: number): any | null {
   return visit(document.layers ?? [])
 }
 
-async function modal(commandName: string, operation: () => Promise<void>): Promise<void> {
+async function modal<T>(commandName: string, operation: () => Promise<T>): Promise<T> {
   const { core } = require('photoshop')
-  await core.executeAsModal(operation, { commandName })
+  return await core.executeAsModal(operation, { commandName })
 }
 
 function enumName(value: unknown, constants: Record<string, unknown> | undefined): string {
@@ -162,28 +162,55 @@ export async function getDocumentSnapshot(): Promise<DocumentSnapshot | null> {
   }
 }
 
-/** グループを targetSize で合成して読み、必ず PhotoshopImageData を解放する。 */
+/**
+ * 最上位レイヤーのうち groupId だけを可視にして operation を実行し、
+ * 元の可視状態へ必ず戻す。可視状態の切り替えは既定では履歴に残らない。
+ */
+async function withOnlyGroupVisible<T>(
+  document: any,
+  groupId: number,
+  operation: () => Promise<T>,
+): Promise<T> {
+  const layers: any[] = document.layers ?? []
+  const saved = layers.map((layer) => ({ layer, visible: layer.visible }))
+  try {
+    for (const layer of layers) layer.visible = layer.id === groupId
+    return await operation()
+  } finally {
+    for (const entry of saved) entry.layer.visible = entry.visible
+  }
+}
+
+/**
+ * グループを targetSize で合成して読み、必ず PhotoshopImageData を解放する。
+ *
+ * `imaging.getPixels` は modal スコープ内でしか呼べないため全体を modal で包む。
+ * また `layerID` にグループレイヤーを渡すと `Unsupported layer type` で失敗するので、
+ * 対象グループだけを可視にしたうえで `layerID` なし(ドキュメント合成)で読む。
+ * 合成はキャンバス全体なので、グループの bounds に関係なく targetSize が得られる。
+ */
 export async function readGroupPixels(
   groupId: number,
   targetSize: { width: number; height: number },
 ): Promise<SourceImage> {
-  const { imaging, constants } = require('photoshop')
-  const document = documentOrNull()
-  if (document === null) throw new Error('No Photoshop document is open')
-  const layer = findLayer(document, groupId)
-  if (layer === null || !groupKind(layer, constants)) throw new Error(`Layer group not found: ${groupId}`)
-  const result = await imaging.getPixels({
-    documentID: document.id,
-    layerID: layer.id,
-    targetSize,
-    applyAlpha: false,
+  return await modal('Read texture layer group', async () => {
+    const { imaging, constants } = require('photoshop')
+    const document = documentOrNull()
+    if (document === null) throw new Error('No Photoshop document is open')
+    const layer = (document.layers ?? []).find((candidate: any) => candidate.id === groupId) ?? null
+    if (layer === null || !groupKind(layer, constants)) throw new Error(`Layer group not found: ${groupId}`)
+    const result = await withOnlyGroupVisible(document, groupId, () => imaging.getPixels({
+      documentID: document.id,
+      targetSize,
+      applyAlpha: false,
+    }))
+    const data = pixelData(result)
+    try {
+      return await toSourceImage(data, targetSize)
+    } finally {
+      data.dispose?.()
+    }
   })
-  const data = pixelData(result)
-  try {
-    return await toSourceImage(data, targetSize)
-  } finally {
-    data.dispose?.()
-  }
 }
 
 /** レイヤー名の変更はドキュメント操作なので modal 内で行う。 */

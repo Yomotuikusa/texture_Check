@@ -1,4 +1,4 @@
-import type { RuleId } from '../Profile/types.ts'
+import { RULE_IDS, type RuleId } from '../Profile/types.ts'
 import type { TabId } from '../ViewModel/types.ts'
 
 export type PanelAction =
@@ -26,11 +26,6 @@ export function serializeAction(action: PanelAction): string {
 }
 
 const tabs: TabId[] = ['check', 'export', 'settings']
-const ruleIds: RuleId[] = [
-  'resolution', 'powerOfTwo', 'documentFormat', 'assetNaming',
-  'layerNaming', 'requiredMaps', 'outputAlpha', 'documentAlphaChannels',
-]
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
@@ -44,7 +39,7 @@ function isTab(value: unknown): value is TabId {
 }
 
 function isRuleId(value: unknown): value is RuleId {
-  return isString(value) && ruleIds.includes(value as RuleId)
+  return isString(value) && RULE_IDS.includes(value as RuleId)
 }
 
 function isFixIndex(value: unknown): value is number {

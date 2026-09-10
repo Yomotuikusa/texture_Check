@@ -1,7 +1,8 @@
-import { serializeAction, type PanelAction } from './actions.ts'
+import type { PanelAction } from './actions.ts'
 import { escapeAttr, escapeHtml } from './escape.ts'
 import { renderCheckTab } from './check.ts'
 import { renderExportTab } from './export.ts'
+import { actionAttr } from './markup.ts'
 import { renderSettingsTab } from './settings.ts'
 import type { CheckViewModel, ExportViewModel, SettingsViewModel, TabId } from '../ViewModel/types.ts'
 
@@ -15,7 +16,7 @@ export interface PanelViewModel {
 function tabButton(tab: TabId, label: string, activeTab: TabId): string {
   const active = tab === activeTab ? ' data-active="true"' : ''
   const action: PanelAction = { type: 'selectTab', tab }
-  return `<button class="tab" data-tab="${escapeAttr(tab)}"${active} data-action="${escapeAttr(serializeAction(action))}">${escapeHtml(label)}</button>`
+  return `<button class="tab" data-tab="${escapeAttr(tab)}"${active} ${actionAttr(action)}>${escapeHtml(label)}</button>`
 }
 
 export function renderPanel(vm: PanelViewModel): string {

@@ -1,9 +1,5 @@
-import type { RuleId, RuleSeverity } from './types.ts'
+import { RULE_IDS, type RuleSeverity } from './types.ts'
 
-const RULE_IDS: readonly RuleId[] = [
-  'resolution', 'powerOfTwo', 'documentFormat', 'assetNaming',
-  'layerNaming', 'requiredMaps', 'outputAlpha', 'documentAlphaChannels',
-]
 const RULE_SEVERITIES: readonly RuleSeverity[] = ['error', 'warning', 'off']
 
 function isRecord(value: unknown): value is Record<string, unknown> {

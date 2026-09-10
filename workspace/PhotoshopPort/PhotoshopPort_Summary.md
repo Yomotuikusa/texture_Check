@@ -14,7 +14,8 @@ Export 実行を提供する。`fake.ts` は呼び出し順、書き込み内容
   レイヤーグループ作成を含む変更操作の記録機能を持つ Fake 実装。
 - `fixes.ts`: 非破壊 Fix の override 蓄積と、許可された Photoshop 変更の順次実行。
   `createLayerGroup` は破壊的変更の許可設定に依存せず実行する。
-- `export.ts`: map / packed の画素読出し、変換・パッキング、形式指定付き書込み。
+- `export.ts`: map / packed の画素読出し、2引数の `extractPlane` による平面抽出、
+  変換・パッキング、形式指定付き書込み。
 - `index.ts`: PhotoshopPort の公開インターフェイスを再エクスポートする。
 - `tests/port.test.ts`: Fake、Fix、Export の契約テスト。
 - `tests/encode.test.ts`: 形式・品質指定付きエンコードと失敗継続のテスト。

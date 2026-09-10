@@ -51,7 +51,7 @@ async function exportPacked(port: PhotoshopPort, item: ExportItem): Promise<Uint
     const channel = [item.source.recipe.r, item.source.recipe.g, item.source.recipe.b, item.source.recipe.a]
       .find((candidate) => candidate?.kind === 'map' && candidate.map === map)
     if (channel?.kind !== 'map') throw new Error(`No channel recipe for ${map}`)
-    planes[map] = extractPlane(source, channel.extract, false)
+    planes[map] = extractPlane(source, channel.extract)
   }
   const result = packChannels(item.source.recipe, planes, { width: item.width, height: item.height })
   if (!result.ok) throw new Error(result.errors.join('; '))

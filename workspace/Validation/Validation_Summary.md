@@ -9,6 +9,7 @@
 
 - `types.ts`: Issue、FixProposal、Rule、ValidationResult と破壊性判定を定義する。
 - `engine.ts`: Profile の `ruleSeverity` に従ってルールを実行し、重大度の上限を適用したうえで件数と `canExport` を集計する。
+- `rules/powerOfTwoMath.ts`: 2 の累乗判定と丸めの共有計算を提供する。
 - `rules/edgeSize.ts`: Profile の最大サイズ、許可解像度、2 の累乗要件を満たす推奨辺長を計算する。
 - `rules/resolution.ts`: Profile の最小・最大サイズ、許可解像度、正方形要件を検査する。`exportResize` は `recommendedEdge` による推奨サイズを提案する。
 - `rules/powerOfTwo.ts`: 2 の累乗要件を検査する。`exportResize` は `recommendedEdge` による推奨サイズを提案する。

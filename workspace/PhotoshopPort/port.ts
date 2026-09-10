@@ -32,6 +32,5 @@ export interface PhotoshopPort {
 
   renameLayerGroup(groupId: number, to: string): Promise<void>
   deleteAlphaChannel(channelName: string): Promise<void>
-  flipGreenChannel(groupId: number): Promise<void>
   createLayerGroup(name: string): Promise<void>
 }

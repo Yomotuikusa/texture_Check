@@ -207,5 +207,4 @@ test('destructive fix classification matches the contract', () => {
   }
   assert.equal(isDestructive({ kind: 'renameLayerGroup', label: '', groupId: 1, to: 'x' }), true)
   assert.equal(isDestructive({ kind: 'deleteAlphaChannel', label: '', channelName: 'A' }), true)
-  assert.equal(isDestructive({ kind: 'flipGreenChannel', label: '', groupId: 1 }), true)
 })

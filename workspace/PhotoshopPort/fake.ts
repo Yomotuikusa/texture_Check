@@ -91,9 +91,4 @@ export class FakePhotoshop implements PhotoshopPort {
     this.call('deleteAlphaChannel', [channelName])
     this.mutations.push({ method: 'deleteAlphaChannel', args: [channelName] })
   }
-
-  async flipGreenChannel(groupId: number): Promise<void> {
-    this.call('flipGreenChannel', [groupId])
-    this.mutations.push({ method: 'flipGreenChannel', args: [groupId] })
-  }
 }

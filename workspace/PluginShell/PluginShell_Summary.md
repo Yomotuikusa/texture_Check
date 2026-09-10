@@ -71,7 +71,7 @@ UXP 依存を PluginShell のアクションへ注入する。
     で包む。包まないと全項目が
     `The requested functionality is only allowed from inside a modal scope.` で失敗する。
     `modal()` はコールバックの戻り値をそのまま返す総称ヘルパで、`renameLayerGroup` /
-    `createLayerGroup` / `deleteAlphaChannel` / `flipGreenChannel` も同じ経路を使う。
+    `createLayerGroup` / `deleteAlphaChannel` も同じ経路を使う。
     `runExport` は modal の外から項目ごとに呼ぶので、modal がネストすることはない。
   - **`layerID` にグループレイヤーを渡せない**(`Error. Unsupported layer type`)。
     そのため `withOnlyGroupVisible()` で最上位レイヤーのうち対象グループだけを可視にし、
@@ -82,9 +82,8 @@ UXP 依存を PluginShell のアクションへ注入する。
   - 対象は `snapshot.topLevelGroups` 由来の最上位グループに限る。可視状態による分離が
     成り立つのが最上位だけなので、`document.layers` から直接引く
     (`findLayer` の再帰探索は使わない)。
-  - **未解決**: `flipGreenChannel` は今も `layerID` にグループを渡しており、
-    同じ `Unsupported layer type` で失敗する。グループへ `putPixels` はできないため、
-    修正には別の方式(対象を pixel レイヤーに限る等)の検討が必要。
+  - **撤去済み**: 生成元のない `flipGreenChannel` Fix は撤去した。必要になれば
+    pixel レイヤー単位で再設計する。
 - `encodeImage` (PNG): `png.ts` の自前エンコーダ。imaging は呼ばない。
 - `encodeImage` (JPEG): `stripAlpha` で RGB interleave に変換し、
   `imaging.createImageDataFromBuffer(buffer, { width, height, components: 3,
@@ -102,9 +101,6 @@ UXP 依存を PluginShell のアクションへ注入する。
 - `createLayerGroup`: `core.executeAsModal()` 内で `document.createLayerGroup({ name })` を呼び、
   指定名の空グループを最上位に作成する。
 - `deleteAlphaChannel`: `core.executeAsModal()` 内で対象 `Channel.remove()` を呼ぶ。
-- `flipGreenChannel`: `core.executeAsModal()` 内で ID 指定の `imaging.getPixels()`、緑値の反転、
-  `imaging.createImageDataFromBuffer()`、ID と `sourceBounds` 指定の `imaging.putPixels()` を行い、
-  読み取り・書き戻し両方の ImageData を解放する。
 - 破壊的 Fix の確認ダイアログは `main.ts` でメッセージを `textContent` に設定し、DOM API で
   ボタンを構築する。通知は `core.showAlert({ message })` を使う。
 

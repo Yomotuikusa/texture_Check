@@ -1,19 +1,9 @@
 import type { ExtractMode } from '../Profile/types.ts'
 import type { Plane, SourceImage } from './types.ts'
-
-function validateSource(src: SourceImage): number {
-  const pixels = src.width * src.height
-  const expected = pixels * src.components
-  if (src.data.length !== expected) {
-    throw new RangeError(
-      `SourceImage data length must be ${expected}, got ${src.data.length}`,
-    )
-  }
-  return pixels
-}
+import { validateSource } from './sourceImage.ts'
 
 /** src から1チャンネルを取り出す。 */
-export function extractPlane(src: SourceImage, mode: ExtractMode, invert: boolean): Plane {
+export function extractPlane(src: SourceImage, mode: ExtractMode): Plane {
   const pixels = validateSource(src)
   const data = new Uint8Array(pixels)
 
@@ -29,13 +19,8 @@ export function extractPlane(src: SourceImage, mode: ExtractMode, invert: boolea
         + 0.0722 * src.data[offset + 2],
       )
     }
-    data[pixel] = invert ? 255 - value : value
+    data[pixel] = value
   }
 
   return { width: src.width, height: src.height, data }
-}
-
-/** 全画素が value の Plane を作る。 */
-export function constantPlane(width: number, height: number, value: number): Plane {
-  return { width, height, data: new Uint8Array(width * height).fill(value) }
 }

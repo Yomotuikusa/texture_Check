@@ -15,13 +15,14 @@
 - `rules/powerOfTwo.ts`: 2 の累乗要件を検査する。`exportResize` は `recommendedEdge` による推奨サイズを提案する。
 - `rules/documentFormat.ts`: RGB と Profile が期待するビット深度を検査する。
 - `rules/requiredMaps.ts`: 必須マップの不足を検査する。
-- `rules/assetNaming.ts`: アセット名の規則と書き出し名候補を検査する。
+- `rules/assetNaming.ts`: アセット名の規則と、規則を通る場合だけ提案する書き出し名候補を検査する。
 - `rules/layerNaming.ts`: レイヤー名、重複、未一致グループを検査する。
 - `rules/alpha.ts`: 出力アルファとドキュメント追加チャンネルを検査する。
 - `index.ts`: 型とエンジンだけを公開する。
 - `tests/fixtures.ts`: テスト用の snapshot、TextureSet、Profile を組み立てる。
 - `tests/edgeSize.test.ts`: 推奨辺長の候補選択、丸め、各ルール間の提案一致を検証する。
 - `tests/rules.test.ts`: 各ルールと Fix の振る舞いを検証する。
+- `tests/assetNamingFix.test.ts`: アセット名の推奨名が規則に適合する場合だけ `exportRename` を提案することを検証する。
 - `tests/engine.test.ts`: 有効化、順序、集計、書き出し可否を検証する。
 - `tests/policyRules.test.ts`: ルール重大度、許可解像度、正方形、ビット深度のポリシーを検証する。
 
@@ -39,7 +40,7 @@
 | `powerOfTwo` | warning / false | `exportResize`（`recommendedEdge` による推奨サイズ） |
 | `documentFormat` | 色モード: error / true、bit depth: warning / false | 色モードのみ `manual` |
 | `requiredMaps` | error / false | 不足マップごとに `createLayerGroup`（`groupName` はマップ名） |
-| `assetNaming` | warning / false | 正規化候補があれば `exportRename`、不足トークンがあれば `manual` |
+| `assetNaming` | warning / false | 推奨名が元名と異なり、規則を通る場合のみ `exportRename`。不足トークンは `manual`、それ以外も `manual` |
 | `layerNaming` | 名前ずれ: warning / false、重複: error / false、未一致: info / false | `renameLayerGroup`、重複には `manual`、未一致にはなし |
 | `outputAlpha` | forbidden 違反: warning / false、required 違反: error / false | 違反ごとに `manual` |
 | `documentAlphaChannels` | warning / false | チャンネルごとに `deleteAlphaChannel` |

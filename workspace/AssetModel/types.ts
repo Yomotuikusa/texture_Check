@@ -10,7 +10,6 @@ export interface Bounds {
 export interface LayerGroupInfo {
   id: number
   name: string
-  visible: boolean
   /** グループの描画範囲。ドキュメント座標。空グループは4値すべて0 */
   bounds: Bounds
 }
@@ -23,8 +22,6 @@ export interface DocumentSnapshot {
   documentId: number
   /** 保存済みならファイル名、未保存なら null */
   fileName: string | null
-  /** 保存済みなら絶対パス、未保存なら null */
-  filePath: string | null
   /** Photoshop のタブに表示される名前。未保存でも必ず入る */
   title: string
   /** PSD ファイルの最終更新時刻(ミリ秒)。未保存/取得不可なら null */

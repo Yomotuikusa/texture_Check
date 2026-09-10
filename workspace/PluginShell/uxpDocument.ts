@@ -22,7 +22,6 @@ function groupInfo(layer: any): LayerGroupInfo {
   return {
     id: layer.id,
     name: layer.name,
-    visible: layer.visible !== false,
     bounds: {
       left: Number(layer.bounds?.left ?? 0),
       top: Number(layer.bounds?.top ?? 0),
@@ -142,15 +141,14 @@ export async function getDocumentSnapshot(): Promise<DocumentSnapshot | null> {
   const { constants } = require('photoshop')
   const document = documentOrNull()
   if (document === null) return null
-  const filePath = typeof document.path === 'string' && document.path.length > 0
+  const documentPath = typeof document.path === 'string' && document.path.length > 0
     ? document.path
     : null
-  const fileName = filePath === null ? null : String(document.name ?? '') || null
+  const fileName = documentPath === null ? null : String(document.name ?? '') || null
   const channels = (document.channels ?? []).filter((channel: any) => !componentChannel(channel, constants))
   return {
     documentId: document.id,
     fileName,
-    filePath,
     title: String(document.name ?? document.title ?? ''),
     fileModifiedMs: await modifiedTime(document),
     width: Number(document.width),

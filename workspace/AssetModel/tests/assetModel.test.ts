@@ -19,7 +19,6 @@ function group(name: string, id = 1): LayerGroupInfo {
   return {
     id,
     name,
-    visible: true,
     bounds: { left: 0, top: 0, right: 2048, bottom: 2048 },
   }
 }
@@ -29,7 +28,6 @@ function snapshot(groups: LayerGroupInfo[] = [], fileName: string | null = 'Rock
   return {
     documentId: 7,
     fileName,
-    filePath: fileName === null ? null : '/textures/Rock_Cliff_A.psd',
     title: '無題-1',
     fileModifiedMs: null,
     width: 2048,
@@ -108,11 +106,7 @@ test('resolveTextureSet keeps unmatched groups in input order', () => {
   assert.deepEqual(result.duplicates, [])
 })
 
-test('resolveTextureSet ignores visibility and handles empty input', () => {
-  const invisible = group('BaseColor')
-  invisible.visible = false
-  const result = resolveTextureSet(snapshot([invisible]), profile)
-  assert.equal(result.resolved.BaseColor, invisible)
+test('resolveTextureSet handles empty input', () => {
   assertEmptyResult(resolveTextureSet(snapshot([]), profile))
 })
 

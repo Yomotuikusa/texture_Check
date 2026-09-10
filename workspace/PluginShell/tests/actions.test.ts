@@ -10,7 +10,7 @@ import { applyAction } from '../actions.ts'
 
 const profile = getBuiltinProfile('UE5_Default')!
 const snapshot = {
-  documentId: 1, fileName: null, filePath: null, title: 'Doc', fileModifiedMs: null,
+  documentId: 1, fileName: null, title: 'Doc', fileModifiedMs: null,
   width: 1, height: 1, bitsPerChannel: 8 as const, colorMode: 'RGB' as const,
   alphaChannelNames: [], topLevelGroups: [],
 }

@@ -234,7 +234,7 @@ test('runExport continues after write failure and reports progress for every ite
 
 test('FakePhotoshop returns a configured snapshot', async () => {
   const snapshot: DocumentSnapshot = {
-    documentId: 1, fileName: null, filePath: null, title: 'Doc', fileModifiedMs: null,
+    documentId: 1, fileName: null, title: 'Doc', fileModifiedMs: null,
     width: 2, height: 2, bitsPerChannel: 8, colorMode: 'RGB',
     alphaChannelNames: [], topLevelGroups: [],
   }

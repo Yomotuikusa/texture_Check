@@ -34,7 +34,7 @@ export function toBytes(encoded: ArrayBuffer | string): Uint8Array {
 }
 
 /** UXP の Photoshop Imaging API を遅延取得する。 */
-export function defaultImaging(): ImagingLike {
+function defaultImaging(): ImagingLike {
   return require('photoshop').imaging as ImagingLike
 }
 

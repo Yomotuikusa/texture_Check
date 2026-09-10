@@ -30,7 +30,8 @@
 
 `Validation/index.ts` は `Validation/types.ts` の型と `Validation/engine.ts` の
 `ALL_RULES`、`validate` を再エクスポートする。個別ルールはそれぞれのルールファイルから
-直接参照できる。`alpha.ts` は `outputAlphaRule` と `documentAlphaChannelsRule` を公開する。
+直接参照できる。`assetNaming.ts` は Naming の値を `../../Naming/index.ts` から import する。
+`alpha.ts` は `outputAlphaRule` と `documentAlphaChannelsRule` を公開する。
 
 ## RuleId ごとの判定表
 

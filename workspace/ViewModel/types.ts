@@ -1,7 +1,7 @@
 import type { DocumentSnapshot, TextureSet } from '../AssetModel/types.ts'
 import type { ExportOverrides, ExportPlan } from '../ExportPlan/types.ts'
 import type { Profile, RuleId, RuleSeverity } from '../Profile/types.ts'
-import type { Issue, Severity, ValidationResult } from '../Validation/types.ts'
+import type { ValidationResult } from '../Validation/types.ts'
 
 export type TabId = 'check' | 'export' | 'settings'
 export type Tone = 'pass' | 'warn' | 'error' | 'info'
@@ -164,5 +164,3 @@ export interface SettingsViewModel {
   destinationLine: string
   packingSummaryLines: string[]
 }
-
-export type { Issue, Severity }

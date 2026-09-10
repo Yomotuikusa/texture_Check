@@ -25,7 +25,8 @@ Export 実行を提供する。`fake.ts` は呼び出し順、書き込み内容
 `index.ts` から `PhotoshopPort`、`EncodeOptions`、`FakePhotoshop`、`FakeConfig`、`applyFixes`、
 `FixOutcome`、`FixRunResult`、`runExport`、`ExportOutcome` を公開する。入力の
 `FixProposal` / `isDestructive` は Validation、`ExportPlan` と override は
-ExportPlan、画素処理は Packing が所有する。`PhotoshopPort` は
+ExportPlan、画素処理は Packing が所有する。`export.ts` は画素処理の値を
+`../Packing/index.ts` から、`Plane` 型を `../Packing/types.ts` から import する。`PhotoshopPort` は
 `createLayerGroup(name)` を含む Photoshop 操作を公開し、`applyFixes` はこの操作を
 破壊的変更の許可設定とは独立して実行する。
 

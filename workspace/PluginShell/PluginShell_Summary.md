@@ -46,7 +46,9 @@ Photoshop の Imaging API に委譲する。
   `render()` は `panelRoot.innerHTML` を丸ごと差し替えるため、都度 `.tab-content` の
   `scrollTop` を退避・復元し、Issue の開閉など内容量を変えない操作でパネルがトップへ戻らない
   ようにしている。
-- `build.mjs`: 型除去、ESM から classic script への変換、単一 `plugin.js` への束ね、manifest/HTML の出力。
+- `build.mjs`: `manifestCheck.ts` の `checkManifest` で `manifest.json` を検証し、問題があれば
+  出力せず失敗する。問題がなければ型除去、ESM から classic script への変換、単一 `plugin.js` への束ね、
+  manifest/HTML の出力を行う。
 - `tests/`: manifest、PNG、状態、アクション、Fix outcome、Export outcome、ビルドの機械検証。
 
 ## 公開インターフェイス

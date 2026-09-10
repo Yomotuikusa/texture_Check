@@ -30,7 +30,10 @@ function renderIssue(issue: IssueVM): string {
   const detail = issue.expanded
     ? `<p class="detail">${escapeHtml(issue.detail)}</p>${manualFixes}${fixes}`
     : ''
-  return `<article class="issue" data-issue-id="${escapeAttr(issue.id)}"><button class="issue-toggle" ${actionAttr({ type: 'toggleIssue', issueId: issue.id })}><span class="badge ${toneClass(issue.badge.tone)}">${escapeHtml(issue.badge.symbol)}</span><span>${escapeHtml(issue.title)}</span></button>${detail}</article>`
+  const blockLabel = issue.blocksExport
+    ? '<span class="issue-blocks tone-error">書き出し不可</span>'
+    : ''
+  return `<article class="issue" data-issue-id="${escapeAttr(issue.id)}"><button class="issue-toggle" ${actionAttr({ type: 'toggleIssue', issueId: issue.id })}><span class="badge ${toneClass(issue.badge.tone)}">${escapeHtml(issue.badge.symbol)}</span><span>${escapeHtml(issue.title)}</span><span class="issue-rule">${escapeHtml(issue.ruleLabel)}</span>${blockLabel}</button>${detail}</article>`
 }
 
 export function renderCheckTab(vm: CheckViewModel): string {

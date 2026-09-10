@@ -6,10 +6,12 @@
 
 ## ファイル一覧と役割
 
-- `types.ts`: Profile とその構成要素の公開型を定義する。
+- `types.ts`: Profile とその構成要素の公開型、および MapKind の正本配列 `MAP_KINDS` と
+  RuleId の正本配列 `RULE_IDS` を定義する。
 - `normalize.ts`: マップ名の照合キーを正規化する。
 - `aliases.ts`: 標準マップ別名表を提供する。
-- `checks.ts`: Profile のマップ、出力、命名・出力先を検査する。
+- `checks.ts`: Profile のマップ、出力、命名・出力先を検査する。packed output と
+  packing recipe の `outputKey` 対応も検査する。
 - `sizeChecks.ts`: サイズ範囲、許可サイズ列挙、2のべき乗、正方形強制を検査する。
 - `ruleChecks.ts`: ルール重大度のキー集合と値を検査する。
 - `validate.ts`: 未知入力の検証と1階層マージを提供する。

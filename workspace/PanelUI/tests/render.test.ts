@@ -33,6 +33,7 @@ test('renders CHECK rows, tones, escaped issues, details, and fixes', () => {
     headline: { text: '注意', tone: 'error' },
     issues: [{
       id: 'issue-1', badge: { symbol: '⚠', tone: 'warn' }, title: '<script>alert(1)</script>', detail: '詳細', expanded: true,
+      ruleLabel: '解像度', blocksExport: false,
       manualInstructions: [],
       fixes: [{ label: '修正', destructive: true, issueId: 'issue-1', fixIndex: 4 }],
     }],
@@ -45,7 +46,7 @@ test('renders CHECK rows, tones, escaped issues, details, and fixes', () => {
   assert.match(html, /data-destructive="true"/)
 
   const closed = renderCheckTab(checkView({ issues: [{
-    id: 'closed', badge: { symbol: '●', tone: 'info' }, title: 'Closed', detail: 'hidden detail', expanded: false, fixes: [], manualInstructions: ['hidden instruction'],
+    id: 'closed', badge: { symbol: '●', tone: 'info' }, title: 'Closed', detail: 'hidden detail', ruleLabel: '解像度', blocksExport: false, expanded: false, fixes: [], manualInstructions: ['hidden instruction'],
   }] }))
   assert.doesNotMatch(closed, /hidden detail/)
   assert.doesNotMatch(closed, /hidden instruction/)
@@ -55,6 +56,7 @@ test('renders escaped manual instructions before executable fixes', () => {
   const html = renderCheckTab(checkView({
     issues: [{
       id: 'manual', badge: { symbol: '⚠', tone: 'warn' }, title: '手動対応', detail: '詳細', expanded: true,
+      ruleLabel: '解像度', blocksExport: false,
       manualInstructions: ['レイヤーを確認', '<script>alert(1)</script>'],
       fixes: [{ label: '実行', destructive: false, issueId: 'manual', fixIndex: 2 }],
     }],
@@ -64,7 +66,7 @@ test('renders escaped manual instructions before executable fixes', () => {
   assert.ok(html.indexOf('</ul>') < html.indexOf('class="actions issue-fixes"'))
 
   const noInstructions = renderCheckTab(checkView({ issues: [{
-    id: 'none', badge: { symbol: '●', tone: 'info' }, title: 'なし', detail: '詳細', expanded: true,
+    id: 'none', badge: { symbol: '●', tone: 'info' }, title: 'なし', detail: '詳細', ruleLabel: '解像度', blocksExport: false, expanded: true,
     manualInstructions: [], fixes: [],
   }] }))
   assert.doesNotMatch(noInstructions, /class="manual-fixes"/)
@@ -103,7 +105,12 @@ test('renders SETTINGS profiles, rules, selected and checked state', () => {
       { id: 'two', displayName: 'Two', selected: true },
     ],
     ruleToggles: [
-      ...(['resolution', 'powerOfTwo', 'documentFormat', 'assetNaming', 'layerNaming', 'requiredMaps', 'outputAlpha', 'documentAlphaChannels'] as const).map((ruleId, index) => ({ ruleId, label: `Rule ${index}`, enabled: index === 0 })),
+      ...(['resolution', 'powerOfTwo', 'documentFormat', 'assetNaming', 'layerNaming', 'requiredMaps', 'outputAlpha', 'documentAlphaChannels'] as const).map((ruleId, index) => ({
+        ruleId,
+        label: `Rule ${index}`,
+        severity: index === 0 ? 'error' as const : 'off' as const,
+        enabled: index === 0,
+      })),
     ],
     packingSummaryLines: ['pack one', 'pack two'],
   }))
@@ -121,6 +128,35 @@ test('renders SETTINGS profiles, rules, selected and checked state', () => {
   assert.match(html, new RegExp(`<button[^>]*${actionText({ type: 'deleteProfile' })}[^>]*disabled`))
   assert.match(html, /pack one/)
   assert.match(html, /pack two/)
+})
+
+test('renders rule severity and issue rule/export labels in their headings', () => {
+  const settings = renderSettingsTab(settingsView({
+    ruleToggles: [
+      { ruleId: 'resolution', label: '解像度', severity: 'error', enabled: true },
+      { ruleId: 'powerOfTwo', label: '2の累乗', severity: 'warning', enabled: true },
+      { ruleId: 'documentFormat', label: '形式', severity: 'off', enabled: false },
+    ],
+  }))
+  assert.match(settings, /class="rule-severity tone-error">エラー<\/span>/)
+  assert.match(settings, /class="rule-severity tone-warn">警告<\/span>/)
+  assert.match(settings, /class="rule-severity muted">無効<\/span>/)
+  assert.equal((settings.match(/type="checkbox" checked/g) ?? []).length, 2)
+
+  const html = renderCheckTab(checkView({ issues: [
+    {
+      id: 'blocked', badge: { symbol: '✕', tone: 'error' }, title: '形式', detail: '詳細',
+      ruleLabel: '解像度', blocksExport: true, expanded: false, fixes: [], manualInstructions: [],
+    },
+    {
+      id: 'escaped', badge: { symbol: '⚠', tone: 'warn' }, title: '警告', detail: '詳細',
+      ruleLabel: '<b>危険</b>', blocksExport: false, expanded: false, fixes: [], manualInstructions: [],
+    },
+  ] }))
+  assert.match(html, /<span class="issue-rule">解像度<\/span><span class="issue-blocks tone-error">書き出し不可<\/span>/)
+  assert.match(html, /<span class="issue-rule">&lt;b&gt;危険&lt;\/b&gt;<\/span>/)
+  assert.doesNotMatch(html, /<span class="issue-rule">&lt;b&gt;危険&lt;\/b&gt;<\/span><span class="issue-blocks/)
+  assert.doesNotMatch(html, /<p class="detail">詳細<\/p>/)
 })
 
 test('renders user profile edit controls and edit-only settings body', () => {

@@ -1,9 +1,20 @@
 export type MapKind =
   | 'BaseColor' | 'Normal' | 'Roughness' | 'Metallic' | 'AO' | 'Emissive' | 'Opacity'
 
+/** MapKind の全要素。UI の選択肢・検査・並び替えはこの順序を使う */
+export const MAP_KINDS: readonly MapKind[] = [
+  'BaseColor', 'Normal', 'Roughness', 'Metallic', 'AO', 'Emissive', 'Opacity',
+]
+
 export type RuleId =
   | 'resolution' | 'powerOfTwo' | 'documentFormat' | 'assetNaming'
   | 'layerNaming' | 'requiredMaps' | 'outputAlpha' | 'documentAlphaChannels'
+
+/** RuleId の全要素。Validation の実行順・SETTINGS の表示順と一致させる */
+export const RULE_IDS: readonly RuleId[] = [
+  'resolution', 'powerOfTwo', 'documentFormat', 'requiredMaps',
+  'assetNaming', 'layerNaming', 'outputAlpha', 'documentAlphaChannels',
+]
 
 export type RuleSeverity = 'error' | 'warning' | 'off'
 export type ExportFormat = 'png' | 'jpeg'

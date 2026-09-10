@@ -107,6 +107,7 @@ test('headlines, summary, issues, and safe-fix state use validation values', () 
   assert.equal(view.summaryLine, 'Errors 1 / Warnings 2 / Info 3')
   assert.deepEqual(view.issues[0], {
     id: 'issue-1', badge: { symbol: '⚠', tone: 'warn' }, title: '名前', detail: '詳細',
+    ruleLabel: 'アセット名', blocksExport: false,
     expanded: true,
     manualInstructions: [],
     fixes: [
@@ -116,6 +117,7 @@ test('headlines, summary, issues, and safe-fix state use validation values', () 
   })
   assert.deepEqual(view.issues[1], {
     id: 'issue-2', badge: { symbol: '●', tone: 'info' }, title: '解像度', detail: '詳細2',
+    ruleLabel: '解像度', blocksExport: false,
     expanded: false, fixes: [], manualInstructions: [],
   })
   assert.equal(view.fixSafeEnabled, true)

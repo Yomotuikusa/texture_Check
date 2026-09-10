@@ -33,9 +33,6 @@ async function applyDestructive(port: PhotoshopPort, fix: FixProposal): Promise<
     case 'deleteAlphaChannel':
       await port.deleteAlphaChannel(fix.channelName)
       return
-    case 'flipGreenChannel':
-      await port.flipGreenChannel(fix.groupId)
-      return
     default:
       return
   }

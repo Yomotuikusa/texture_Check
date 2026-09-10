@@ -3,7 +3,6 @@ import { encodeImage } from './uxpEncode.ts'
 import {
   createLayerGroup,
   deleteAlphaChannel,
-  flipGreenChannel,
   getDocumentSnapshot,
   readGroupPixels,
   renameLayerGroup,
@@ -21,7 +20,6 @@ export function createUxpPort(getRoot: () => ExportRoot | null): PhotoshopPort {
     writeFile: (relativePath, bytes) => writeFile(getRoot(), relativePath, bytes),
     renameLayerGroup,
     deleteAlphaChannel,
-    flipGreenChannel,
     createLayerGroup,
   }
 }

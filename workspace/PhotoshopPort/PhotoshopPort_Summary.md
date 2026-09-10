@@ -28,6 +28,8 @@ ExportPlan、画素処理は Packing が所有する。`PhotoshopPort` は
 `createLayerGroup(name)` を含む Photoshop 操作を公開し、`applyFixes` はこの操作を
 破壊的変更の許可設定とは独立して実行する。
 
+生成元のない `flipGreenChannel` Fix は撤去済み。
+
 ## 010 UXP adapter の実装候補と注意点
 
 - `getDocumentSnapshot`: `photoshop.app.activeDocument` と document のサイズ、
@@ -49,10 +51,6 @@ ExportPlan、画素処理は Packing が所有する。`PhotoshopPort` は
   探し、`.name` を設定する。ID の寿命と同名グループを考慮し、対象を曖昧にしない。
 - `deleteAlphaChannel`: document の channels から名前を照合し、alpha / spot channel
   の remove 操作を行う。RGB 合成チャンネルを誤って削除しない。
-- `flipGreenChannel`: 対象グループの描画結果だけを扱い、Green 成分を反転する
-  Photoshop 操作を `batchPlay` または imaging pixels で実装する。選択範囲・作業用
-  レイヤーの後始末と undo 単位を定義し、DirectX/OpenGL の判断はこの層で行わない。
-
 すべての UXP 呼び出しは、このインターフェイスの外へ漏らさず、API 例外を握り潰さず
 呼び出し側へ伝える。
 

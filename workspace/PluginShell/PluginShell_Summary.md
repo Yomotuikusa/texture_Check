@@ -19,9 +19,11 @@ Photoshop の Imaging API に委譲する。
 - `state.ts`: `AppState` の不変な遷移関数。プロファイル一覧、下書き、下書きエラーの
   遷移も提供し、ルールの重大度を閲覧用チェックボックスへ切り替える。直近の書き出し結果は
   成功ファイルと項目別失敗理由の配列をコピーして保持する。
-- `actions.ts`: `PanelAction` の実行、検証・Fix・Preview・Export の結線。Export は項目別の
-  失敗理由を順序どおりに状態へ保存し、特殊な export root 通知を優先しつつ通常の失敗理由を通知する。
-  プロファイル操作は `profileActions.ts` へ振り分ける。
+- `actions.ts`: `PanelAction` の実行、検証・Fix・Preview・Export の結線。Fix は実行結果を
+  確認し、失敗した Fix の先頭1件を通知する。ドキュメントを変更した Fix が成功した後は
+  再検証して CHECK の Issue を更新する。Export は項目別の失敗理由を順序どおりに状態へ保存し、
+  特殊な export root 通知を優先しつつ通常の失敗理由を通知する。プロファイル操作は
+  `profileActions.ts` へ振り分ける。
 - `profileActions.ts`: プロファイルの複製・ユーザー定義編集・保存・削除、JSON 入出力、
   下書き編集とフォーム要素値の解決。組み込み／ユーザーの一覧を `ProfileOption` へ変換する。
 - `uxpDocument.ts`: ドキュメント、レイヤー、チャンネル、ピクセルの UXP 読み書き。
@@ -45,7 +47,7 @@ Photoshop の Imaging API に委譲する。
   `scrollTop` を退避・復元し、Issue の開閉など内容量を変えない操作でパネルがトップへ戻らない
   ようにしている。
 - `build.mjs`: 型除去、ESM から classic script への変換、単一 `plugin.js` への束ね、manifest/HTML の出力。
-- `tests/`: manifest、PNG、状態、アクション、Export outcome、ビルドの機械検証。
+- `tests/`: manifest、PNG、状態、アクション、Fix outcome、Export outcome、ビルドの機械検証。
 
 ## 公開インターフェイス
 
@@ -69,7 +71,7 @@ UXP 依存を PluginShell のアクションへ注入する。
     で包む。包まないと全項目が
     `The requested functionality is only allowed from inside a modal scope.` で失敗する。
     `modal()` はコールバックの戻り値をそのまま返す総称ヘルパで、`renameLayerGroup` /
-    `createLayerGroup` / `deleteAlphaChannel` / `flipGreenChannel` も同じ経路を使う。
+    `createLayerGroup` / `deleteAlphaChannel` も同じ経路を使う。
     `runExport` は modal の外から項目ごとに呼ぶので、modal がネストすることはない。
   - **`layerID` にグループレイヤーを渡せない**(`Error. Unsupported layer type`)。
     そのため `withOnlyGroupVisible()` で最上位レイヤーのうち対象グループだけを可視にし、
@@ -80,9 +82,8 @@ UXP 依存を PluginShell のアクションへ注入する。
   - 対象は `snapshot.topLevelGroups` 由来の最上位グループに限る。可視状態による分離が
     成り立つのが最上位だけなので、`document.layers` から直接引く
     (`findLayer` の再帰探索は使わない)。
-  - **未解決**: `flipGreenChannel` は今も `layerID` にグループを渡しており、
-    同じ `Unsupported layer type` で失敗する。グループへ `putPixels` はできないため、
-    修正には別の方式(対象を pixel レイヤーに限る等)の検討が必要。
+  - **撤去済み**: 生成元のない `flipGreenChannel` Fix は撤去した。必要になれば
+    pixel レイヤー単位で再設計する。
 - `encodeImage` (PNG): `png.ts` の自前エンコーダ。imaging は呼ばない。
 - `encodeImage` (JPEG): `stripAlpha` で RGB interleave に変換し、
   `imaging.createImageDataFromBuffer(buffer, { width, height, components: 3,
@@ -100,9 +101,6 @@ UXP 依存を PluginShell のアクションへ注入する。
 - `createLayerGroup`: `core.executeAsModal()` 内で `document.createLayerGroup({ name })` を呼び、
   指定名の空グループを最上位に作成する。
 - `deleteAlphaChannel`: `core.executeAsModal()` 内で対象 `Channel.remove()` を呼ぶ。
-- `flipGreenChannel`: `core.executeAsModal()` 内で ID 指定の `imaging.getPixels()`、緑値の反転、
-  `imaging.createImageDataFromBuffer()`、ID と `sourceBounds` 指定の `imaging.putPixels()` を行い、
-  読み取り・書き戻し両方の ImageData を解放する。
 - 破壊的 Fix の確認ダイアログは `main.ts` でメッセージを `textContent` に設定し、DOM API で
   ボタンを構築する。通知は `core.showAlert({ message })` を使う。
 

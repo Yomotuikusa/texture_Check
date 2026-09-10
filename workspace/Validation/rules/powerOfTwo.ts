@@ -1,4 +1,5 @@
 import type { Rule } from '../types.ts'
+import { recommendedEdge } from './edgeSize.ts'
 
 export function isPowerOfTwo(v: number): boolean {
   return Number.isFinite(v)
@@ -22,14 +23,8 @@ export const powerOfTwoRule: Rule = ({ snapshot, profile }) => {
   if (!profile.requirePowerOfTwo) return []
   if (isPowerOfTwo(snapshot.width) && isPowerOfTwo(snapshot.height)) return []
 
-  const width = Math.min(
-    roundToPowerOfTwo(snapshot.width, profile.powerOfTwoRounding),
-    profile.maxSize,
-  )
-  const height = Math.min(
-    roundToPowerOfTwo(snapshot.height, profile.powerOfTwoRounding),
-    profile.maxSize,
-  )
+  const width = recommendedEdge(snapshot.width, profile)
+  const height = recommendedEdge(snapshot.height, profile)
   return [{
     id: 'powerOfTwo:-',
     ruleId: 'powerOfTwo',

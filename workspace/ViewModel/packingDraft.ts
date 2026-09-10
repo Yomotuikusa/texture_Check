@@ -1,24 +1,9 @@
-import type { ChannelSource, MapKind, Profile } from '../Profile/types.ts'
+import type { ChannelSource, Profile } from '../Profile/types.ts'
 import type { DraftEditResult } from './profileDraft.ts'
-
-const MAP_KINDS: readonly MapKind[] = [
-  'BaseColor', 'Normal', 'Roughness', 'Metallic', 'AO', 'Emissive', 'Opacity',
-]
+import { integer, invalid, isMapKind } from './draftValues.ts'
 const EXTRACT_MODES = ['luminance', 'red'] as const
 const CHANNELS = ['r', 'g', 'b', 'a'] as const
 type Channel = (typeof CHANNELS)[number]
-
-function invalid(draft: Profile, error: string): DraftEditResult {
-  return { draft, error }
-}
-
-function isMapKind(value: string): value is MapKind {
-  return MAP_KINDS.includes(value as MapKind)
-}
-
-function integer(field: string, value: string): number | string {
-  return /^-?\d+$/.test(value) ? Number(value) : `${field} must be an integer`
-}
 
 function replaceChannel(
   draft: Profile,

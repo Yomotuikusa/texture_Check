@@ -1,16 +1,11 @@
 import { destinationLine, packingSummaryLines } from './format.ts'
 import { buildProfileEditView } from './profileEdit.ts'
 import { RULE_LABELS } from './ruleLabels.ts'
-import type { RuleId } from '../Profile/types.ts'
+import { RULE_IDS } from '../Profile/types.ts'
 import type { AppState, RuleToggleVM, SettingsViewModel } from './types.ts'
 
-const ruleOrder: RuleId[] = [
-  'resolution', 'powerOfTwo', 'documentFormat', 'requiredMaps',
-  'assetNaming', 'layerNaming', 'outputAlpha', 'documentAlphaChannels',
-]
-
 function ruleToggles(state: AppState): RuleToggleVM[] {
-  return ruleOrder.map((ruleId) => ({
+  return RULE_IDS.map((ruleId) => ({
     ruleId,
     label: RULE_LABELS[ruleId],
     severity: state.profile.ruleSeverity[ruleId],

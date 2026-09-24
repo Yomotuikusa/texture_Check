@@ -186,7 +186,7 @@ test('provides a fixed panel layout with a scrollable tab body', () => {
   assert.match(PANEL_CSS, /\.tab-content\s*\{[^}]*min-height:\s*0/s)
 })
 
-test('applies panel base styles to html and body and rounds focus rings', () => {
+test('applies panel base text styles without overriding the host background and rounds focus rings', () => {
   assert.doesNotMatch(PANEL_CSS, /:host\s*\{/)
 
   const pageStyles = /html, body\s*\{([^}]*)\}/s.exec(PANEL_CSS)?.[1] ?? ''
@@ -194,10 +194,11 @@ test('applies panel base styles to html and body and rounds focus rings', () => 
     /height:\s*100%/,
     /margin:\s*0/,
     /color:\s*#e8e8e8/,
-    /background:\s*#252525/,
     /font-family:\s*system-ui\s*,\s*sans-serif/,
     /font-size:\s*12px/,
   ]) assert.match(pageStyles, declaration)
+  assert.doesNotMatch(pageStyles, /background(?:-color)?\s*:/)
+  assert.match(PANEL_CSS, /\.section\s*\{[^}]*background:\s*#303030/s)
 
   const focusStyles = /button:focus, select:focus\s*\{([^}]*)\}/s.exec(PANEL_CSS)?.[1] ?? ''
   assert.match(focusStyles, /outline:\s*none/)

@@ -1,10 +1,9 @@
-/** Dark, compact styles for the Photoshop-docked panel. */
+/** Compact styles for the Photoshop-docked panel. */
 export const PANEL_CSS = `
 html, body {
   height: 100%;
   margin: 0;
   color: #e8e8e8;
-  background: #252525;
   font-family: system-ui, sans-serif;
   font-size: 12px;
 }

@@ -159,6 +159,19 @@ test('provides embeddable CSS with all status tones', () => {
   assert.match(PANEL_CSS, /\.manual-fix\s*\{[^}]*color:\s*#aaa/s)
 })
 
+test('keeps SETTINGS rules readable and native controls consistently rounded', () => {
+  assert.match(PANEL_CSS, /\.section-title\s*\{[^}]*color:\s*#fff[^}]*font-size:\s*12px/s)
+  assert.doesNotMatch(PANEL_CSS, /\.section-title\s*\{[^}]*color:\s*#ddd/s)
+  assert.match(PANEL_CSS, /\.rule-row\s*\{[^}]*color:\s*#fff/s)
+  assert.match(PANEL_CSS, /\.rule-row\s+span\s*\{[^}]*color:\s*#fff/s)
+
+  assert.match(PANEL_CSS, /button, select\s*\{[^}]*border-radius:\s*4px[^}]*appearance:\s*none[^}]*-webkit-appearance:\s*none/s)
+  assert.match(PANEL_CSS, /\.tab\s*\{[^}]*border-radius:\s*4px 4px 0 0[^}]*appearance:\s*none[^}]*-webkit-appearance:\s*none/s)
+
+  assert.match(PANEL_CSS, /\.meta, \.muted, \.note\s*\{[^}]*color:\s*#aaa/s)
+  assert.match(PANEL_CSS, /button:disabled\s*\{[^}]*color:\s*#777/s)
+})
+
 test('provides a fixed panel layout with a scrollable tab body', () => {
   assert.match(PANEL_CSS, /html, body\s*\{[^}]*height:\s*100%/s)
   assert.match(PANEL_CSS, /html, body\s*\{[^}]*margin:\s*0/s)

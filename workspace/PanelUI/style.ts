@@ -11,10 +11,10 @@ html, body { height: 100%; margin: 0; }
 .panel { display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding: 10px; min-width: 260px; }
 .tabs { display: flex; flex: 0 0 auto; gap: 4px; margin: -2px 0 10px; }
 .tab-content { flex: 1 1 auto; overflow-y: auto; overflow-x: hidden; min-height: 0; }
-.tab { flex: 1; border: 0; padding: 7px 4px; color: #aaa; background: #333; cursor: pointer; }
+.tab { flex: 1; border: 0; border-radius: 4px 4px 0 0; appearance: none; -webkit-appearance: none; padding: 7px 4px; color: #aaa; background: #333; cursor: pointer; }
 .tab[data-active="true"] { color: #fff; background: #4a4a4a; }
 .section { margin: 8px 0; padding: 9px; background: #303030; border: 1px solid #424242; }
-.section-title { margin: 0 0 7px; color: #ddd; font-size: 12px; font-weight: 600; }
+.section-title { margin: 0 0 7px; color: #fff; font-size: 12px; font-weight: 600; }
 .meta, .muted, .note { color: #aaa; }
 .meta { margin: 3px 0; }
 .headline { margin: 8px 0 4px; font-weight: 700; }
@@ -26,14 +26,15 @@ html, body { height: 100%; margin: 0; }
 .manual-fixes { margin: 4px 0 0 21px; padding: 0; color: #aaa; list-style: none; }
 .manual-fix { margin: 2px 0; color: #aaa; }
 .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
-button, select { box-sizing: border-box; color: #eee; background: #444; border: 1px solid #666; padding: 5px 7px; }
+button, select { box-sizing: border-box; color: #eee; background: #444; border: 1px solid #666; border-radius: 4px; appearance: none; -webkit-appearance: none; padding: 5px 7px; }
 button:disabled { color: #777; background: #333; border-color: #444; }
 select { width: 100%; }
 .progress { padding: 7px; background: #3c3c3c; }
 .excluded { color: #e0aa78; }
 .packing-row, .rule-row { display: flex; gap: 7px; padding: 4px 0; }
 .packing-channel { width: 14px; font-weight: 700; }
-.rule-row { align-items: center; }
+.rule-row { align-items: center; color: #fff; }
+.rule-row span { color: #fff; }
 .rule-row input { margin: 0 3px 0 0; }
 .field { display: flex; gap: 7px; align-items: center; padding: 4px 0; }
 .field-label { flex: 0 0 9em; }

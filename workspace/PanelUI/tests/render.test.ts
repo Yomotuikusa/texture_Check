@@ -186,6 +186,24 @@ test('provides a fixed panel layout with a scrollable tab body', () => {
   assert.match(PANEL_CSS, /\.tab-content\s*\{[^}]*min-height:\s*0/s)
 })
 
+test('applies panel base styles to html and body and rounds focus rings', () => {
+  assert.doesNotMatch(PANEL_CSS, /:host\s*\{/)
+
+  const pageStyles = /html, body\s*\{([^}]*)\}/s.exec(PANEL_CSS)?.[1] ?? ''
+  for (const declaration of [
+    /height:\s*100%/,
+    /margin:\s*0/,
+    /color:\s*#e8e8e8/,
+    /background:\s*#252525/,
+    /font-family:\s*system-ui\s*,\s*sans-serif/,
+    /font-size:\s*12px/,
+  ]) assert.match(pageStyles, declaration)
+
+  const focusStyles = /button:focus, select:focus\s*\{([^}]*)\}/s.exec(PANEL_CSS)?.[1] ?? ''
+  assert.match(focusStyles, /outline:\s*none/)
+  assert.match(focusStyles, /box-shadow:\s*0 0 0 2px #7db9e8/)
+})
+
 test('sizes #gta-root so the html/body height chain reaches .panel', () => {
   // index.html mounts .panel inside #gta-root; without an explicit height here,
   // .panel's `height: 100%` resolves against an auto-height ancestor and is

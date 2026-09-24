@@ -1,12 +1,13 @@
 /** Dark, compact styles for the Photoshop-docked panel. */
 export const PANEL_CSS = `
-:host {
+html, body {
+  height: 100%;
+  margin: 0;
   color: #e8e8e8;
   background: #252525;
   font-family: system-ui, sans-serif;
   font-size: 12px;
 }
-html, body { height: 100%; margin: 0; }
 #gta-root { display: block; height: 100%; }
 .panel { display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding: 10px; min-width: 260px; }
 .tabs { display: flex; flex: 0 0 auto; gap: 4px; margin: -2px 0 10px; }
@@ -27,6 +28,7 @@ html, body { height: 100%; margin: 0; }
 .manual-fix { margin: 2px 0; color: #aaa; }
 .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
 button, select { box-sizing: border-box; color: #eee; background: #444; border: 1px solid #666; border-radius: 4px; appearance: none; -webkit-appearance: none; padding: 5px 7px; }
+button:focus, select:focus { outline: none; box-shadow: 0 0 0 2px #7db9e8; }
 button:disabled { color: #777; background: #333; border-color: #444; }
 select { width: 100%; }
 .progress { padding: 7px; background: #3c3c3c; }

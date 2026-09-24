@@ -9,7 +9,7 @@ ViewModel から Photoshop UXP パネル用の HTML 文字列と CSS を作る�
 
 - `escape.ts`: HTML テキスト・属性値をエスケープする。
 - `actions.ts`: `data-action` に格納する PanelAction の JSON 直列化と安全な復元を行う。プロファイル複製・編集・削除・JSON 入出力、下書き編集、保存・キャンセルも扱う。
-- `style.ts`: ダークで縦長のパネル用 CSS を提供する。ホストの高さに合わせた flex レイアウトを組み、タブバーを固定表示したまま `.tab-content` のみ縦スクロールさせる。SETTINGS の Rules 見出しと行ラベルは白色で表示し、ボタンとタブはネイティブ描画と重ならない角丸・外観で表示する。手動対応指示は Fix ボタンと区別した淡色・マーカーなしリストで表示する。
+- `style.ts`: ダークで縦長のパネル用 CSS を提供する。`html, body` に実際に適用される基本配色・フォントを定義し、ホストの高さに合わせた flex レイアウトを組み、タブバーを固定表示したまま `.tab-content` のみ縦スクロールさせる。ボタンとセレクトのフォーカス枠は角丸に合う `box-shadow` で表示する。SETTINGS の Rules 見出しと行ラベルは白色で表示し、ボタンとタブはネイティブ描画と重ならない角丸・外観で表示する。手動対応指示は Fix ボタンと区別した淡色・マーカーなしリストで表示する。
 - `check.ts`: CHECK ViewModel の概要、Issue アコーディオン、手動対応指示、Fix 操作を描画する。手動対応指示と Fix 操作は Issue が展開されている場合だけ出力する。
 - `export.ts`: EXPORT ViewModel の出力項目、Packing、進捗、結果を描画する。
 - `settings.ts`: SETTINGS ViewModel の Profile 選択、プロファイル操作ボタン、ルール、設定概要を描画する。編集中は編集フォームだけを描画する。
@@ -49,3 +49,9 @@ ViewModel/types.ts の3タブ ViewModel と Profile/types.ts の RuleId を読�
 「高さが確定していない親」に対する百分率として無視され、`.tab-content` のスクロールが機能する
 土台(確定した高さのボックス)自体が生まれない。そのため `style.ts` は `#gta-root { height: 100%; }`
 も併せて指定する。`index.html`/`main.ts` の構造は変更せず、既存の要素 id をセレクタに使うのみ。
+
+## CSS 適用とフォーカス表示
+
+パネル CSS は Shadow DOM の外へ注入されるため、`:host` ではなく `html, body` に基本配色と
+フォントを定義する。`button:focus, select:focus` は矩形の `outline` を消し、ボタンとタブの
+角丸に沿う青色の `box-shadow` (`#7db9e8`) を表示する。

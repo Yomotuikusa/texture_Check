@@ -1,10 +1,6 @@
-import { serializeAction, type PanelAction } from './actions.ts'
 import { escapeAttr, escapeHtml } from './escape.ts'
+import { renderButton } from './button.ts'
 import type { ExportRowVM, ExportViewModel, PackingVM } from '../ViewModel/types.ts'
-
-function actionAttr(action: PanelAction): string {
-  return `data-action="${escapeAttr(serializeAction(action))}"`
-}
 
 function toneClass(tone: string): string {
   return `tone-${escapeAttr(tone)}`
@@ -21,9 +17,7 @@ function renderExportItem(item: ExportRowVM): string {
 }
 
 export function renderExportTab(vm: ExportViewModel): string {
-  const chooseRoot = `<button class="choose-root-button" ${actionAttr({ type: 'chooseExportRoot' })}>Choose export root</button>`
-  const previewDisabled = vm.previewEnabled ? '' : ' disabled'
-  const exportDisabled = vm.exportEnabled ? '' : ' disabled'
+  const chooseRoot = renderButton('btn choose-root-button', { type: 'chooseExportRoot' }, 'Choose export root')
   const empty = vm.emptyMessage === null ? '' : `<p class="empty-message tone-info">${escapeHtml(vm.emptyMessage)}</p>`
   const items = vm.items.length === 0
     ? '<p class="muted">書き出し項目はありません</p>'
@@ -38,7 +32,7 @@ export function renderExportTab(vm: ExportViewModel): string {
     <h2 class="section-title">EXPORT</h2>${empty}
     <p class="meta">アセット: ${escapeHtml(vm.assetName)}</p>
     <p class="meta destination">${escapeHtml(vm.destinationLine)}</p>
-    <div class="actions">${chooseRoot}<button class="preview-button" ${actionAttr({ type: 'previewExport' })}${previewDisabled}>Preview</button><button class="export-button" ${actionAttr({ type: 'runExport' })}${exportDisabled}>Export</button></div>
+    <div class="actions">${chooseRoot}${renderButton('btn preview-button', { type: 'previewExport' }, 'Preview', { disabled: !vm.previewEnabled })}${renderButton('btn export-button', { type: 'runExport' }, 'Export', { disabled: !vm.exportEnabled })}</div>
     <p class="meta">${escapeHtml(vm.countLine)}</p>${blocked}${progress}
   </section>
   ${packings}

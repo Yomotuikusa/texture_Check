@@ -1,10 +1,6 @@
-import { serializeAction, type PanelAction } from './actions.ts'
 import { escapeAttr, escapeHtml } from './escape.ts'
+import { renderButton } from './button.ts'
 import type { CheckViewModel, IssueVM, TextureRowVM } from '../ViewModel/types.ts'
-
-function actionAttr(action: PanelAction): string {
-  return `data-action="${escapeAttr(serializeAction(action))}"`
-}
 
 function toneClass(tone: string): string {
   return `tone-${escapeAttr(tone)}`
@@ -17,7 +13,7 @@ function renderTextureRow(row: TextureRowVM): string {
 function renderFix(fix: IssueVM['fixes'][number]): string {
   const { issueId, fixIndex, label, destructive } = fix
   const destructiveAttr = destructive ? ' data-destructive="true"' : ''
-  return `<button class="fix-button" ${actionAttr({ type: 'applyFix', issueId, fixIndex })}${destructiveAttr}>${escapeHtml(label)}</button>`
+  return renderButton('btn fix-button', { type: 'applyFix', issueId, fixIndex }, escapeHtml(label), { extraAttrs: destructiveAttr })
 }
 
 function renderIssue(issue: IssueVM): string {
@@ -30,7 +26,8 @@ function renderIssue(issue: IssueVM): string {
   const detail = issue.expanded
     ? `<p class="detail">${escapeHtml(issue.detail)}</p>${manualFixes}${fixes}`
     : ''
-  return `<article class="issue" data-issue-id="${escapeAttr(issue.id)}"><button class="issue-toggle" ${actionAttr({ type: 'toggleIssue', issueId: issue.id })}><span class="badge ${toneClass(issue.badge.tone)}">${escapeHtml(issue.badge.symbol)}</span><span>${escapeHtml(issue.title)}</span></button>${detail}</article>`
+  const toggleContent = `<span class="badge ${toneClass(issue.badge.tone)}">${escapeHtml(issue.badge.symbol)}</span><span>${escapeHtml(issue.title)}</span>`
+  return `<article class="issue" data-issue-id="${escapeAttr(issue.id)}">${renderButton('issue-toggle', { type: 'toggleIssue', issueId: issue.id }, toggleContent)}${detail}</article>`
 }
 
 export function renderCheckTab(vm: CheckViewModel): string {
@@ -38,8 +35,6 @@ export function renderCheckTab(vm: CheckViewModel): string {
     return `<section class="check-tab empty"><p class="empty-message">${escapeHtml(vm.emptyMessage)}</p></section>`
   }
 
-  const validateDisabled = vm.validateEnabled ? '' : ' disabled'
-  const fixDisabled = vm.fixSafeEnabled ? '' : ' disabled'
   const rows = vm.textureSetRows.map(renderTextureRow).join('')
   const issues = vm.issues.length === 0
     ? '<p class="muted">問題はありません</p>'
@@ -55,8 +50,8 @@ export function renderCheckTab(vm: CheckViewModel): string {
     <p class="headline ${toneClass(vm.headline.tone)}">${escapeHtml(vm.headline.text)}</p>
     <p class="meta">${escapeHtml(vm.summaryLine)}</p>
     <div class="actions">
-      <button class="validate-button" ${actionAttr({ type: 'validate' })}${validateDisabled}>Validate</button>
-      <button class="fix-safe-button" ${actionAttr({ type: 'fixSafe' })}${fixDisabled}>Safe fixes</button>
+      ${renderButton('btn validate-button', { type: 'validate' }, 'Validate', { disabled: !vm.validateEnabled })}
+      ${renderButton('btn fix-safe-button', { type: 'fixSafe' }, 'Safe fixes', { disabled: !vm.fixSafeEnabled })}
     </div>
   </section>
   <section class="section issues-section"><h2 class="section-title">Issues</h2>${issues}</section>

@@ -1,5 +1,6 @@
 import { serializeAction, type PanelAction } from './actions.ts'
 import { escapeAttr, escapeHtml } from './escape.ts'
+import { renderButton } from './button.ts'
 import { renderProfileEditForm } from './profileEdit.ts'
 import type { SettingsViewModel } from '../ViewModel/types.ts'
 
@@ -8,7 +9,7 @@ function actionAttr(action: PanelAction): string {
 }
 
 function profileButton(label: string, action: PanelAction, disabled = false): string {
-  return `<button ${actionAttr(action)}${disabled ? ' disabled' : ''}>${escapeHtml(label)}</button>`
+  return renderButton('btn', action, escapeHtml(label), { disabled })
 }
 
 export function renderSettingsTab(vm: SettingsViewModel): string {

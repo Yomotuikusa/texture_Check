@@ -1,4 +1,5 @@
 import type { Rule } from '../types.ts'
+import { recommendedEdge } from './edgeSize.ts'
 
 export const resolutionRule: Rule = ({ snapshot, profile }) => {
   const issues = []
@@ -17,8 +18,8 @@ export const resolutionRule: Rule = ({ snapshot, profile }) => {
         kind: 'exportResize' as const,
         label: '上限に合わせて書き出す',
         to: {
-          width: Math.min(width, profile.maxSize),
-          height: Math.min(height, profile.maxSize),
+          width: recommendedEdge(width, profile),
+          height: recommendedEdge(height, profile),
         },
       }],
     })
@@ -59,8 +60,6 @@ export const resolutionRule: Rule = ({ snapshot, profile }) => {
         }],
       })
     } else {
-      const roundDown = (size: number) => allowedSizes
-        .filter((allowedSize) => allowedSize <= size).pop() ?? allowedSizes[0]
       issues.push({
         id: 'resolution:allowed',
         ruleId: 'resolution' as const,
@@ -72,7 +71,10 @@ export const resolutionRule: Rule = ({ snapshot, profile }) => {
         fixes: [{
           kind: 'exportResize' as const,
           label: '許可解像度へ丸めて書き出す',
-          to: { width: roundDown(width), height: roundDown(height) },
+          to: {
+            width: recommendedEdge(width, profile),
+            height: recommendedEdge(height, profile),
+          },
         }],
       })
     }

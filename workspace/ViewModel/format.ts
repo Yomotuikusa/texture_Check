@@ -16,7 +16,7 @@ export function channelDescription(source: ChannelSource | null): string {
   return `${source.map}(${extract})${source.invert ? '反転' : ''}`
 }
 
-export function packingRows(recipe: PackingRecipe): PackingRowVM[] {
+function packingRows(recipe: PackingRecipe): PackingRowVM[] {
   return (['r', 'g', 'b', 'a'] as const).map((key) => ({
     channel: key.toUpperCase() as PackingRowVM['channel'],
     description: channelDescription(recipe[key]),

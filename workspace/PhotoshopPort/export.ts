@@ -1,6 +1,4 @@
-import { extractPlane } from '../Packing/extract.ts'
-import { packChannels } from '../Packing/pack.ts'
-import { toRgba } from '../Packing/convert.ts'
+import { extractPlane, packChannels, toRgba } from '../Packing/index.ts'
 import type { MapKind, ChannelSource } from '../Profile/types.ts'
 import type { ExportItem, ExportPlan } from '../ExportPlan/types.ts'
 import type { Plane } from '../Packing/types.ts'
@@ -51,7 +49,7 @@ async function exportPacked(port: PhotoshopPort, item: ExportItem): Promise<Uint
     const channel = [item.source.recipe.r, item.source.recipe.g, item.source.recipe.b, item.source.recipe.a]
       .find((candidate) => candidate?.kind === 'map' && candidate.map === map)
     if (channel?.kind !== 'map') throw new Error(`No channel recipe for ${map}`)
-    planes[map] = extractPlane(source, channel.extract, false)
+    planes[map] = extractPlane(source, channel.extract)
   }
   const result = packChannels(item.source.recipe, planes, { width: item.width, height: item.height })
   if (!result.ok) throw new Error(result.errors.join('; '))

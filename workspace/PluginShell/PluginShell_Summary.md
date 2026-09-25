@@ -17,14 +17,20 @@ Photoshop の Imaging API に委譲する。
   RGB 3成分として渡してエンコードする。`stripAlpha` は RGBA の各画素から A を除き、
   `toBytes` は Imaging API の base64 文字列または `ArrayBuffer` を `Uint8Array` に変換する。
 - `state.ts`: `AppState` の不変な遷移関数。プロファイル一覧、下書き、下書きエラーの
-  遷移も提供し、ルールの重大度を閲覧用チェックボックスへ切り替える。
-- `actions.ts`: `PanelAction` の実行、検証・Fix・Preview・Export の結線。プロファイル操作は
+  遷移も提供し、ルールの重大度を閲覧用チェックボックスへ切り替える。直近の書き出し結果は
+  成功ファイルと項目別失敗理由の配列をコピーして保持する。
+- `actions.ts`: `PanelAction` の実行、検証・Fix・Preview・Export の結線。Fix は実行結果を
+  確認し、失敗した Fix の先頭1件を通知する。ドキュメントを変更した Fix が成功した後は
+  再検証して CHECK の Issue を更新する。Export は項目別の失敗理由を順序どおりに状態へ保存し、
+  特殊な export root 通知を優先しつつ通常の失敗理由を通知する。プロファイル操作は
   `profileActions.ts` へ振り分ける。
 - `profileActions.ts`: プロファイルの複製・ユーザー定義編集・保存・削除、JSON 入出力、
   下書き編集とフォーム要素値の解決。組み込み／ユーザーの一覧を `ProfileOption` へ変換する。
 - `uxpDocument.ts`: ドキュメント、レイヤー、チャンネル、ピクセルの UXP 読み書き。
   `DocumentMode` と `BitsPerChannelType` の enum 値は、AssetModel の `ColorMode` と
   `8 | 16 | 32` へ変換してスナップショットへ格納する。
+- `uxpPixels.ts`: `imaging.getPixels()` の戻り値から `PhotoshopImageData` 本体を取り出し、
+  chunky なバイト列を `SourceImage` へ正規化する純粋関数。成分、サイズ、バッファ長を検証する。
 - `uxpFiles.ts`: persistent token ルート配下の列挙とバイナリ書き込み。解決後のファイル操作も
   token 失効エラーへ正規化する。
 - `uxpStorage.ts`: フォルダ選択、token の保存・復元、相対フォルダ解決。`panelStorage()` は
@@ -40,8 +46,10 @@ Photoshop の Imaging API に委譲する。
   `render()` は `panelRoot.innerHTML` を丸ごと差し替えるため、都度 `.tab-content` の
   `scrollTop` を退避・復元し、Issue の開閉など内容量を変えない操作でパネルがトップへ戻らない
   ようにしている。
-- `build.mjs`: 型除去、ESM から classic script への変換、単一 `plugin.js` への束ね、manifest/HTML の出力。
-- `tests/`: manifest、PNG、状態、アクション、ビルドの機械検証。
+- `build.mjs`: `manifestCheck.ts` の `checkManifest` で `manifest.json` を検証し、問題があれば
+  出力せず失敗する。問題がなければ型除去、ESM から classic script への変換、単一 `plugin.js` への束ね、
+  manifest/HTML の出力を行う。
+- `tests/`: manifest、PNG、状態、アクション、Fix outcome、Export outcome、ビルドの機械検証。
 
 ## 公開インターフェイス
 
@@ -56,10 +64,29 @@ UXP 依存を PluginShell のアクションへ注入する。
 - `getDocumentSnapshot`: `require('photoshop').app.activeDocument`、`document.layers`、
   `document.channels`、`require('uxp').storage.localFileSystem.getEntryWithUrl()` と
   `Entry.getMetadata()` を使う。保存済み判定は `document.path` の有無で行い、ネイティブの
+  スナップショットにはファイル名のみを格納する。
   POSIX/Windowsドライブ/UNC パスは各要素を URL エンコードして file URL に変換する
   （既存の file URL も再エンコードして `#` や `?` をパスとして保持する）。
-- `readGroupPixels`: `imaging.getPixels({ document, layer, targetSize, applyAlpha: false })`。
-  戻り値の実際の `components` を保持し、`dispose()` を必ず呼ぶ。
+- `readGroupPixels`: `imaging.getPixels({ documentID, targetSize, applyAlpha: false })`。
+  戻り値の `imageData` 本体を `uxpPixels.ts` で `SourceImage` へ正規化し、`dispose()` を必ず呼ぶ。
+  UXP の Imaging API には実機で確認した制約が2つあり、実装はその両方を回避している。
+  - **modal スコープ内でしか呼べない**。全体を `core.executeAsModal` (`modal()` ヘルパ)
+    で包む。包まないと全項目が
+    `The requested functionality is only allowed from inside a modal scope.` で失敗する。
+    `modal()` はコールバックの戻り値をそのまま返す総称ヘルパで、`renameLayerGroup` /
+    `createLayerGroup` / `deleteAlphaChannel` も同じ経路を使う。
+    `runExport` は modal の外から項目ごとに呼ぶので、modal がネストすることはない。
+  - **`layerID` にグループレイヤーを渡せない**(`Error. Unsupported layer type`)。
+    そのため `withOnlyGroupVisible()` で最上位レイヤーのうち対象グループだけを可視にし、
+    `layerID` を指定せずドキュメント合成として読む。可視状態は `finally` で必ず復元する
+    (Photoshop の既定設定では可視状態の切り替えは履歴に残らない)。
+    合成はキャンバス全体を対象とするので、グループの bounds が小さくても
+    出力は必ず `targetSize` になる。
+  - 対象は `snapshot.topLevelGroups` 由来の最上位グループに限る。可視状態による分離が
+    成り立つのが最上位だけなので、`document.layers` から直接引く
+    (`findLayer` の再帰探索は使わない)。
+  - **撤去済み**: 生成元のない `flipGreenChannel` Fix は撤去した。必要になれば
+    pixel レイヤー単位で再設計する。
 - `encodeImage` (PNG): `png.ts` の自前エンコーダ。imaging は呼ばない。
 - `encodeImage` (JPEG): `stripAlpha` で RGB interleave に変換し、
   `imaging.createImageDataFromBuffer(buffer, { width, height, components: 3,
@@ -77,8 +104,6 @@ UXP 依存を PluginShell のアクションへ注入する。
 - `createLayerGroup`: `core.executeAsModal()` 内で `document.createLayerGroup({ name })` を呼び、
   指定名の空グループを最上位に作成する。
 - `deleteAlphaChannel`: `core.executeAsModal()` 内で対象 `Channel.remove()` を呼ぶ。
-- `flipGreenChannel`: `core.executeAsModal()` 内で `imaging.getPixels()`、緑値の反転、
-  `imaging.createImageDataFromBuffer()`、`imaging.putPixels()` を行い、両 ImageData を解放する。
 - 破壊的 Fix の確認ダイアログは `main.ts` でメッセージを `textContent` に設定し、DOM API で
   ボタンを構築する。通知は `core.showAlert({ message })` を使う。
 

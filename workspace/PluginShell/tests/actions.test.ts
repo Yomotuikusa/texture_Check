@@ -10,7 +10,7 @@ import { applyAction } from '../actions.ts'
 
 const profile = getBuiltinProfile('UE5_Default')!
 const snapshot = {
-  documentId: 1, fileName: null, filePath: null, title: 'Doc', fileModifiedMs: null,
+  documentId: 1, fileName: null, title: 'Doc', fileModifiedMs: null,
   width: 1, height: 1, bitsPerChannel: 8 as const, colorMode: 'RGB' as const,
   alphaChannelNames: [], topLevelGroups: [],
 }
@@ -193,7 +193,7 @@ test('runExport reports progress, counts failures, and clears expired roots', as
   const fake = new FakePhotoshop({ pixels: { 1: { width: 1, height: 1, components: 1, data: new Uint8Array([12]) } } })
   const ctx = context(fake)
   const next = await applyAction(makeState({ plan: plan() }), { type: 'runExport' }, ctx)
-  assert.deepEqual(next.lastExport, { ok: 1, failed: 0, files: ['Textures/Doc.png'] })
+  assert.deepEqual(next.lastExport, { ok: 1, failed: 0, files: ['Textures/Doc.png'], failures: [] })
   assert.equal(next.busy, null)
   assert.equal(ctx.progress.length, 1)
 

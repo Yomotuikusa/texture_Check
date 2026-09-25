@@ -19,7 +19,7 @@
 ## 公開インターフェイス
 
 `index.ts` から ExportPlan の型、`NO_OVERRIDES`、`resolveExportSize`、
-`buildExportPlan` を提供する。
+`buildExportPlan` を提供する。`plan.ts` は命名処理の値を `../Naming/index.ts` から import する。
 
 ## 他機能との関係
 

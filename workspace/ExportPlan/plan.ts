@@ -1,4 +1,4 @@
-import { expandTemplate, TemplateError } from '../Naming/template.ts'
+import { expandTemplate, TemplateError } from '../Naming/index.ts'
 import type { ChannelSource, MapKind, PackingRecipe, Profile } from '../Profile/types.ts'
 import type { TextureSet, DocumentSnapshot } from '../AssetModel/types.ts'
 import type { ValidationResult } from '../Validation/types.ts'

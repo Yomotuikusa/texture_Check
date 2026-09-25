@@ -19,14 +19,13 @@ Photoshop 依存層から受け取った情報を `DocumentSnapshot` として�
 | --- | --- | --- |
 | `documentId` | ドキュメントを識別する ID | Photoshop 側で取得して渡す |
 | `fileName` | 保存済みドキュメントのファイル名 | 未保存・取得不可は `null` |
-| `filePath` | 保存先ファイルの絶対パス | 未保存・取得不可は `null` |
 | `title` | ドキュメントタブに表示される名前 | 未保存でも必ず存在する |
 | `fileModifiedMs` | PSD ファイルの最終更新時刻 | ミリ秒。未保存・取得不可は `null` |
 | `width` / `height` | ドキュメントのピクセル幅・高さ | ドキュメント座標の基準 |
 | `bitsPerChannel` | ドキュメントのチャンネルあたりビット深度 | `8`、`16`、`32` のいずれか |
 | `colorMode` | ドキュメントのカラーモード | Photoshop API の値を依存しない union に変換 |
 | `alphaChannelNames` | RGB 合成以外のアルファ／スポットチャンネル名 | チャンネルパネルの名前だけを保持 |
-| `topLevelGroups` | 最上位レイヤーグループ | 各グループの ID、名前、可視性、描画 bounds。ネストは走査しない |
+| `topLevelGroups` | 最上位レイヤーグループ | 各グループの ID、名前、描画 bounds。ネストは走査しない |
 
 ## 公開インターフェイス
 

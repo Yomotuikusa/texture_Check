@@ -95,7 +95,11 @@ export function withExportRoot(state: AppState, label: string | null): AppState 
 export function withLastExport(state: AppState, last: AppState['lastExport']): AppState {
   return {
     ...state,
-    lastExport: last === null ? null : { ...last, files: [...last.files] },
+    lastExport: last === null ? null : {
+      ...last,
+      files: [...last.files],
+      failures: [...last.failures],
+    },
   }
 }
 

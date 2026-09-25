@@ -7,7 +7,7 @@ export function group(
   id = 1,
   bounds: LayerGroupInfo['bounds'] = { left: 0, top: 0, right: 2048, bottom: 2048 },
 ): LayerGroupInfo {
-  return { id, name, visible: true, bounds }
+  return { id, name, bounds }
 }
 
 export function snapshot(
@@ -16,7 +16,6 @@ export function snapshot(
   return {
     documentId: 7,
     fileName: 'Rock_Cliff_A.psd',
-    filePath: '/textures/Rock_Cliff_A.psd',
     title: 'Rock_Cliff_A',
     fileModifiedMs: null,
     width: 2048,

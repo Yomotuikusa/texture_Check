@@ -63,7 +63,7 @@ test('warning policy demotes document format errors but preserves info issues', 
   const naming = validate({
     ...input(),
     textureSet: textureSet({ unmatched: [{
-      id: 9, name: 'Notes', visible: true,
+      id: 9, name: 'Notes',
       bounds: { left: 0, top: 0, right: 1, bottom: 1 },
     }] }),
     profile: profile({ ruleSeverity: ruleSeverity('layerNaming', 'warning') }),

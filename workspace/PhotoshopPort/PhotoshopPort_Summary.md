@@ -14,7 +14,8 @@ Export 実行を提供する。`fake.ts` は呼び出し順、書き込み内容
   レイヤーグループ作成を含む変更操作の記録機能を持つ Fake 実装。
 - `fixes.ts`: 非破壊 Fix の override 蓄積と、許可された Photoshop 変更の順次実行。
   `createLayerGroup` は破壊的変更の許可設定に依存せず実行する。
-- `export.ts`: map / packed の画素読出し、変換・パッキング、形式指定付き書込み。
+- `export.ts`: map / packed の画素読出し、2引数の `extractPlane` による平面抽出、
+  変換・パッキング、形式指定付き書込み。
 - `index.ts`: PhotoshopPort の公開インターフェイスを再エクスポートする。
 - `tests/port.test.ts`: Fake、Fix、Export の契約テスト。
 - `tests/encode.test.ts`: 形式・品質指定付きエンコードと失敗継続のテスト。
@@ -24,9 +25,12 @@ Export 実行を提供する。`fake.ts` は呼び出し順、書き込み内容
 `index.ts` から `PhotoshopPort`、`EncodeOptions`、`FakePhotoshop`、`FakeConfig`、`applyFixes`、
 `FixOutcome`、`FixRunResult`、`runExport`、`ExportOutcome` を公開する。入力の
 `FixProposal` / `isDestructive` は Validation、`ExportPlan` と override は
-ExportPlan、画素処理は Packing が所有する。`PhotoshopPort` は
+ExportPlan、画素処理は Packing が所有する。`export.ts` は画素処理の値を
+`../Packing/index.ts` から、`Plane` 型を `../Packing/types.ts` から import する。`PhotoshopPort` は
 `createLayerGroup(name)` を含む Photoshop 操作を公開し、`applyFixes` はこの操作を
 破壊的変更の許可設定とは独立して実行する。
+
+生成元のない `flipGreenChannel` Fix は撤去済み。
 
 ## 010 UXP adapter の実装候補と注意点
 
@@ -49,10 +53,6 @@ ExportPlan、画素処理は Packing が所有する。`PhotoshopPort` は
   探し、`.name` を設定する。ID の寿命と同名グループを考慮し、対象を曖昧にしない。
 - `deleteAlphaChannel`: document の channels から名前を照合し、alpha / spot channel
   の remove 操作を行う。RGB 合成チャンネルを誤って削除しない。
-- `flipGreenChannel`: 対象グループの描画結果だけを扱い、Green 成分を反転する
-  Photoshop 操作を `batchPlay` または imaging pixels で実装する。選択範囲・作業用
-  レイヤーの後始末と undo 単位を定義し、DirectX/OpenGL の判断はこの層で行わない。
-
 すべての UXP 呼び出しは、このインターフェイスの外へ漏らさず、API 例外を握り潰さず
 呼び出し側へ伝える。
 

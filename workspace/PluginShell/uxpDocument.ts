@@ -1,5 +1,6 @@
 import type { ColorMode, DocumentSnapshot, LayerGroupInfo } from '../AssetModel/types.ts'
 import type { SourceImage } from '../Packing/types.ts'
+import { pixelData, toSourceImage } from './uxpPixels.ts'
 
 declare function require(moduleName: string): any
 
@@ -21,7 +22,6 @@ function groupInfo(layer: any): LayerGroupInfo {
   return {
     id: layer.id,
     name: layer.name,
-    visible: layer.visible !== false,
     bounds: {
       left: Number(layer.bounds?.left ?? 0),
       top: Number(layer.bounds?.top ?? 0),
@@ -95,9 +95,9 @@ function findLayer(document: any, groupId: number): any | null {
   return visit(document.layers ?? [])
 }
 
-async function modal(commandName: string, operation: () => Promise<void>): Promise<void> {
+async function modal<T>(commandName: string, operation: () => Promise<T>): Promise<T> {
   const { core } = require('photoshop')
-  await core.executeAsModal(operation, { commandName })
+  return await core.executeAsModal(operation, { commandName })
 }
 
 function enumName(value: unknown, constants: Record<string, unknown> | undefined): string {
@@ -141,15 +141,14 @@ export async function getDocumentSnapshot(): Promise<DocumentSnapshot | null> {
   const { constants } = require('photoshop')
   const document = documentOrNull()
   if (document === null) return null
-  const filePath = typeof document.path === 'string' && document.path.length > 0
+  const documentPath = typeof document.path === 'string' && document.path.length > 0
     ? document.path
     : null
-  const fileName = filePath === null ? null : String(document.name ?? '') || null
+  const fileName = documentPath === null ? null : String(document.name ?? '') || null
   const channels = (document.channels ?? []).filter((channel: any) => !componentChannel(channel, constants))
   return {
     documentId: document.id,
     fileName,
-    filePath,
     title: String(document.name ?? document.title ?? ''),
     fileModifiedMs: await modifiedTime(document),
     width: Number(document.width),
@@ -161,39 +160,55 @@ export async function getDocumentSnapshot(): Promise<DocumentSnapshot | null> {
   }
 }
 
-/** グループを targetSize で合成して読み、必ず PhotoshopImageData を解放する。 */
+/**
+ * 最上位レイヤーのうち groupId だけを可視にして operation を実行し、
+ * 元の可視状態へ必ず戻す。可視状態の切り替えは既定では履歴に残らない。
+ */
+async function withOnlyGroupVisible<T>(
+  document: any,
+  groupId: number,
+  operation: () => Promise<T>,
+): Promise<T> {
+  const layers: any[] = document.layers ?? []
+  const saved = layers.map((layer) => ({ layer, visible: layer.visible }))
+  try {
+    for (const layer of layers) layer.visible = layer.id === groupId
+    return await operation()
+  } finally {
+    for (const entry of saved) entry.layer.visible = entry.visible
+  }
+}
+
+/**
+ * グループを targetSize で合成して読み、必ず PhotoshopImageData を解放する。
+ *
+ * `imaging.getPixels` は modal スコープ内でしか呼べないため全体を modal で包む。
+ * また `layerID` にグループレイヤーを渡すと `Unsupported layer type` で失敗するので、
+ * 対象グループだけを可視にしたうえで `layerID` なし(ドキュメント合成)で読む。
+ * 合成はキャンバス全体なので、グループの bounds に関係なく targetSize が得られる。
+ */
 export async function readGroupPixels(
   groupId: number,
   targetSize: { width: number; height: number },
 ): Promise<SourceImage> {
-  const { imaging, constants } = require('photoshop')
-  const document = documentOrNull()
-  if (document === null) throw new Error('No Photoshop document is open')
-  const layer = findLayer(document, groupId)
-  if (layer === null || !groupKind(layer, constants)) throw new Error(`Layer group not found: ${groupId}`)
-  let imageData: any = null
-  try {
-    imageData = await imaging.getPixels({
-      document,
-      layer,
+  return await modal('Read texture layer group', async () => {
+    const { imaging, constants } = require('photoshop')
+    const document = documentOrNull()
+    if (document === null) throw new Error('No Photoshop document is open')
+    const layer = (document.layers ?? []).find((candidate: any) => candidate.id === groupId) ?? null
+    if (layer === null || !groupKind(layer, constants)) throw new Error(`Layer group not found: ${groupId}`)
+    const result = await withOnlyGroupVisible(document, groupId, () => imaging.getPixels({
+      documentID: document.id,
       targetSize,
       applyAlpha: false,
-    })
-    const components = Number(imageData.components)
-    if (components !== 1 && components !== 3 && components !== 4) {
-      throw new Error(`Unsupported Photoshop pixel components: ${components}`)
+    }))
+    const data = pixelData(result)
+    try {
+      return await toSourceImage(data, targetSize)
+    } finally {
+      data.dispose?.()
     }
-    const raw = imageData.imageData ?? imageData.data
-    const data = new Uint8Array(raw)
-    return {
-      width: Number(imageData.width ?? targetSize.width),
-      height: Number(imageData.height ?? targetSize.height),
-      components,
-      data,
-    }
-  } finally {
-    imageData?.dispose?.()
-  }
+  })
 }
 
 /** レイヤー名の変更はドキュメント操作なので modal 内で行う。 */
@@ -225,46 +240,5 @@ export async function deleteAlphaChannel(channelName: string): Promise<void> {
     const channel = (document.channels ?? []).find((candidate: any) => candidate.name === channelName)
     if (channel === undefined) throw new Error(`Alpha channel not found: ${channelName}`)
     await channel.remove()
-  })
-}
-
-/** グループ画像の緑チャンネルを反転して元の位置へ書き戻す。 */
-export async function flipGreenChannel(groupId: number): Promise<void> {
-  await modal('Flip green channel', async () => {
-    const { imaging, constants } = require('photoshop')
-    const document = documentOrNull()
-    if (document === null) throw new Error('No Photoshop document is open')
-    const layer = findLayer(document, groupId)
-    if (layer === null || !groupKind(layer, constants)) throw new Error(`Layer group not found: ${groupId}`)
-    let source: any = null
-    let output: any = null
-    try {
-      source = await imaging.getPixels({ document, layer, applyAlpha: false })
-      const components = Number(source.components)
-      if (components !== 3 && components !== 4) return
-      const data = new Uint8Array(source.imageData ?? source.data)
-      for (let offset = 1; offset < data.length; offset += components) data[offset] = 255 - data[offset]
-      output = await imaging.createImageDataFromBuffer(data.buffer, {
-        width: Number(source.width),
-        height: Number(source.height),
-        components,
-        chunky: true,
-        colorSpace: source.colorSpace,
-      })
-      await imaging.putPixels({
-        document,
-        layer,
-        imageData: output,
-        targetBounds: source.bounds ?? {
-          left: 0,
-          top: 0,
-          right: Number(source.width),
-          bottom: Number(source.height),
-        },
-      })
-    } finally {
-      output?.dispose?.()
-      source?.dispose?.()
-    }
   })
 }

@@ -1,10 +1,7 @@
-import { escapeAttr, escapeHtml } from './escape.ts'
+import { escapeHtml } from './escape.ts'
 import { renderButton } from './button.ts'
+import { toneClass } from './markup.ts'
 import type { ExportRowVM, ExportViewModel, PackingVM } from '../ViewModel/types.ts'
-
-function toneClass(tone: string): string {
-  return `tone-${escapeAttr(tone)}`
-}
 
 function renderPacking(packing: PackingVM): string {
   const rows = packing.rows.map((row) => `<div class="packing-row"><span class="packing-channel">${escapeHtml(row.channel)}</span><span>${escapeHtml(row.description)}</span></div>`).join('')
@@ -14,6 +11,11 @@ function renderPacking(packing: PackingVM): string {
 function renderExportItem(item: ExportRowVM): string {
   const notes = item.noteLines.map((line) => `<p class="note">${escapeHtml(line)}</p>`).join('')
   return `<article class="export-row"><div class="row-main"><strong>${escapeHtml(item.outputKey)}</strong><span>${escapeHtml(item.fileName)}</span><span class="${toneClass(item.statusTone)}">${escapeHtml(item.statusLabel)}</span></div><p class="meta">${escapeHtml(item.sizeLine)} · ${escapeHtml(item.colorSpaceLine)}</p>${notes}</article>`
+}
+
+function renderExportFailure(failure: { relativePath: string; message: string }): string {
+  const path = failure.relativePath === '' ? '' : `${escapeHtml(failure.relativePath)}: `
+  return `<p class="tone-error">${path}${escapeHtml(failure.message)}</p>`
 }
 
 export function renderExportTab(vm: ExportViewModel): string {
@@ -26,7 +28,7 @@ export function renderExportTab(vm: ExportViewModel): string {
   const packings = vm.packings.length === 0 ? '' : `<section class="section packings"><h2 class="section-title">Packing</h2>${vm.packings.map(renderPacking).join('')}</section>`
   const progress = vm.progress === null ? '' : `<div class="progress"><strong>${escapeHtml(vm.progress.label)}</strong> ${vm.progress.done} / ${vm.progress.total}</div>`
   const blocked = vm.blockedMessage === null ? '' : `<p class="tone-error">${escapeHtml(vm.blockedMessage)}</p>`
-  const lastExport = vm.lastExportLines.length === 0 ? '' : `<section class="section last-export"><h2 class="section-title">Last export</h2>${vm.lastExportLines.map((line) => `<p class="meta">${escapeHtml(line)}</p>`).join('')}</section>`
+  const lastExport = vm.lastExportLines.length === 0 && vm.lastExportFailures.length === 0 ? '' : `<section class="section last-export"><h2 class="section-title">Last export</h2>${vm.lastExportLines.map((line) => `<p class="meta">${escapeHtml(line)}</p>`).join('')}${vm.lastExportFailures.map(renderExportFailure).join('')}</section>`
   return `<section class="export-tab">
   <section class="section export-summary">
     <h2 class="section-title">EXPORT</h2>${empty}

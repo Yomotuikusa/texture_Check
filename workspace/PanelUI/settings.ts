@@ -1,15 +1,18 @@
-import { serializeAction, type PanelAction } from './actions.ts'
+import type { PanelAction } from './actions.ts'
 import { escapeAttr, escapeHtml } from './escape.ts'
 import { renderButton } from './button.ts'
+import { actionAttr } from './markup.ts'
 import { renderProfileEditForm } from './profileEdit.ts'
 import type { SettingsViewModel } from '../ViewModel/types.ts'
 
-function actionAttr(action: PanelAction): string {
-  return `data-action="${escapeAttr(serializeAction(action))}"`
-}
-
 function profileButton(label: string, action: PanelAction, disabled = false): string {
   return renderButton('btn', action, escapeHtml(label), { disabled })
+}
+
+function severityDisplay(severity: SettingsViewModel['ruleToggles'][number]['severity']): string {
+  if (severity === 'error') return '<span class="rule-severity tone-error">エラー</span>'
+  if (severity === 'warning') return '<span class="rule-severity tone-warn">警告</span>'
+  return '<span class="rule-severity muted">無効</span>'
 }
 
 export function renderSettingsTab(vm: SettingsViewModel): string {
@@ -21,7 +24,7 @@ export function renderSettingsTab(vm: SettingsViewModel): string {
   }).join('')
   const rules = vm.ruleToggles.map((rule) => {
     const checked = rule.enabled ? ' checked' : ''
-    return `<div class="rule-row"><input type="checkbox"${checked} ${actionAttr({ type: 'toggleRule', ruleId: rule.ruleId })}><span>${escapeHtml(rule.label)}</span></div>`
+    return `<div class="rule-row"><input type="checkbox"${checked} ${actionAttr({ type: 'toggleRule', ruleId: rule.ruleId })}><span>${escapeHtml(rule.label)}</span>${severityDisplay(rule.severity)}</div>`
   }).join('')
   const packingLines = vm.packingSummaryLines.map((line) => `<p class="meta">${escapeHtml(line)}</p>`).join('')
   const profileActions = `<div class="actions profile-actions">${profileButton('複製して編集', { type: 'duplicateProfile' })}${profileButton('編集', { type: 'editProfile' }, !vm.currentIsUser)}${profileButton('削除', { type: 'deleteProfile' }, !vm.currentIsUser)}${profileButton('JSON書き出し', { type: 'exportProfileJson' })}${profileButton('JSON読み込み', { type: 'importProfileJson' })}</div>`

@@ -14,7 +14,7 @@ function state(): AppState {
 
 test('state transitions reset dependent data and preserve input', () => {
   const original = state()
-  const snapshot = { documentId: 1, fileName: null, filePath: null, title: 'Doc', fileModifiedMs: null, width: 1, height: 1, bitsPerChannel: 8 as const, colorMode: 'RGB' as const, alphaChannelNames: [], topLevelGroups: [] }
+  const snapshot = { documentId: 1, fileName: null, title: 'Doc', fileModifiedMs: null, width: 1, height: 1, bitsPerChannel: 8 as const, colorMode: 'RGB' as const, alphaChannelNames: [], topLevelGroups: [] }
   const textureSet = { assetName: 'Doc', resolved: {}, unmatched: [], duplicates: [] }
   const validation = { issues: [], errorCount: 0, warningCount: 0, infoCount: 0, canExport: true }
   const next = withPlan(withValidation(withSnapshot(original, snapshot, textureSet), validation), { assetName: 'Doc', rootRelativeDir: '', items: [], excluded: [], blocked: false })
@@ -59,7 +59,7 @@ test('all state setters return new state without mutating the input', () => {
   const original = state()
   const before = structuredClone(original)
   const plan = { assetName: 'Doc', rootRelativeDir: 'Textures', items: [], excluded: [], blocked: false }
-  const last = { ok: 1, failed: 0, files: ['Doc.png'] }
+  const last = { ok: 1, failed: 0, files: ['Doc.png'], failures: [] }
   const results = [
     withPlan(original, plan),
     withOverrides(original, { size: { width: 4, height: 4 }, assetName: 'New' }),
@@ -77,4 +77,7 @@ test('all state setters return new state without mutating the input', () => {
   assert.deepEqual(withBusy(original, null).busy, null)
   assert.deepEqual(withExportRoot(original, null).exportRootLabel, null)
   assert.deepEqual(withLastExport(original, null).lastExport, null)
+  const lastResult = withLastExport(original, last)
+  assert.notEqual(lastResult.lastExport?.files, last.files)
+  assert.notEqual(lastResult.lastExport?.failures, last.failures)
 })

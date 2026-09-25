@@ -1,10 +1,7 @@
 import { escapeAttr, escapeHtml } from './escape.ts'
 import { renderButton } from './button.ts'
+import { toneClass } from './markup.ts'
 import type { CheckViewModel, IssueVM, TextureRowVM } from '../ViewModel/types.ts'
-
-function toneClass(tone: string): string {
-  return `tone-${escapeAttr(tone)}`
-}
 
 function renderTextureRow(row: TextureRowVM): string {
   return `<div class="texture-row"><div class="row-main"><span class="badge ${toneClass(row.badge.tone)}">${escapeHtml(row.badge.symbol)}</span><strong>${escapeHtml(row.label)}</strong><span class="note">${escapeHtml(row.note)}</span></div></div>`
@@ -26,7 +23,10 @@ function renderIssue(issue: IssueVM): string {
   const detail = issue.expanded
     ? `<p class="detail">${escapeHtml(issue.detail)}</p>${manualFixes}${fixes}`
     : ''
-  const toggleContent = `<span class="badge ${toneClass(issue.badge.tone)}">${escapeHtml(issue.badge.symbol)}</span><span>${escapeHtml(issue.title)}</span>`
+  const blockLabel = issue.blocksExport
+    ? '<span class="issue-blocks tone-error">書き出し不可</span>'
+    : ''
+  const toggleContent = `<span class="badge ${toneClass(issue.badge.tone)}">${escapeHtml(issue.badge.symbol)}</span><span>${escapeHtml(issue.title)}</span><span class="issue-rule">${escapeHtml(issue.ruleLabel)}</span>${blockLabel}`
   return `<article class="issue" data-issue-id="${escapeAttr(issue.id)}">${renderButton('issue-toggle', { type: 'toggleIssue', issueId: issue.id }, toggleContent)}${detail}</article>`
 }
 

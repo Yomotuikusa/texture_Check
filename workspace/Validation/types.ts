@@ -8,7 +8,6 @@ export type FixProposal =
   | { kind: 'exportRename'; label: string; to: string }
   | { kind: 'renameLayerGroup'; label: string; groupId: number; to: string }
   | { kind: 'deleteAlphaChannel'; label: string; channelName: string }
-  | { kind: 'flipGreenChannel'; label: string; groupId: number }
   | { kind: 'createLayerGroup'; label: string; groupName: string }
   | { kind: 'manual'; label: string; instruction: string }
 

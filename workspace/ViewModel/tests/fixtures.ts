@@ -5,14 +5,13 @@ import type { Profile } from '../../Profile/types.ts'
 import type { AppState } from '../types.ts'
 
 export function group(name: string, id = 1): LayerGroupInfo {
-  return { id, name, visible: true, bounds: { left: 0, top: 0, right: 2048, bottom: 2048 } }
+  return { id, name, bounds: { left: 0, top: 0, right: 2048, bottom: 2048 } }
 }
 
 export function snapshot(overrides: Partial<DocumentSnapshot> = {}): DocumentSnapshot {
   return {
     documentId: 7,
     fileName: 'Rock.psd',
-    filePath: '/textures/Rock.psd',
     title: 'Rock',
     fileModifiedMs: null,
     width: 2048,

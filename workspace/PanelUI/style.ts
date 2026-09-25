@@ -26,6 +26,9 @@ html, body {
 .row-main { display: flex; gap: 7px; align-items: baseline; }
 .badge { min-width: 14px; font-weight: 700; }
 .detail, .note { margin: 4px 0 0 21px; }
+.issue-toggle { display: flex; align-items: center; width: 100%; text-align: left; }
+.issue-rule { margin-left: auto; color: #aaa; }
+.issue-blocks { margin-left: 7px; white-space: nowrap; }
 .manual-fixes { margin: 4px 0 0 21px; padding: 0; color: #aaa; list-style: none; }
 .manual-fix { margin: 2px 0; color: #aaa; }
 .actions { display: flex; flex-wrap: wrap; margin-top: 10px; }
@@ -42,6 +45,7 @@ select { width: 100%; }
 .rule-row { align-items: center; color: #fff; }
 .rule-row span { color: #fff; }
 .rule-row input { margin: 0 3px 0 0; }
+.rule-severity { margin-left: auto; }
 .field { display: flex; gap: 7px; align-items: center; padding: 4px 0; }
 .field-label { flex: 0 0 9em; }
 .field-input { flex: 1; min-width: 0; }

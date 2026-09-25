@@ -1,6 +1,11 @@
 import { resolveTextureSet } from '../AssetModel/index.ts'
 import { buildExportPlan, type ExportPlan } from '../ExportPlan/index.ts'
-import { applyFixes, runExport as exportPlan, type PhotoshopPort } from '../PhotoshopPort/index.ts'
+import {
+  applyFixes,
+  runExport as exportPlan,
+  type FixRunResult,
+  type PhotoshopPort,
+} from '../PhotoshopPort/index.ts'
 import type { PanelAction } from '../PanelUI/index.ts'
 import { isDestructive, validate, type FixProposal } from '../Validation/index.ts'
 import type { AppState } from '../ViewModel/index.ts'
@@ -116,7 +121,23 @@ async function validateDocument(state: AppState, ctx: ActionContext): Promise<Ap
 function fixesForValidation(state: AppState, safeOnly: boolean): FixProposal[] {
   if (state.validation === null) return []
   return state.validation.issues.flatMap((issue) => issue.fixes)
-    .filter((fix) => !safeOnly || !isDestructive(fix))
+    .filter((fix) => fix.kind !== 'manual' && (!safeOnly || !isDestructive(fix)))
+}
+
+async function settleFixes(
+  state: AppState,
+  result: FixRunResult,
+  ctx: ActionContext,
+): Promise<AppState> {
+  const failed = result.outcomes.find((outcome) => outcome.result === 'failed')
+  if (failed !== undefined) {
+    ctx.notify(`修正に失敗しました: ${failed.fix.label}: ${failed.error ?? '不明なエラー'}`)
+  }
+
+  const next = withOverrides(state, result.overrides)
+  const changedDocument = result.outcomes.some((outcome) => outcome.result === 'applied'
+    && (isDestructive(outcome.fix) || outcome.fix.kind === 'createLayerGroup'))
+  return changedDocument ? validateDocument(next, ctx) : next
 }
 
 async function applySelectedFix(
@@ -134,7 +155,7 @@ async function applySelectedFix(
   const result = await applyFixes(ctx.port, [fix], state.overrides, {
     allowDestructive: isDestructive(fix),
   })
-  return withOverrides(state, result.overrides)
+  return settleFixes(state, result, ctx)
 }
 
 async function chooseRoot(state: AppState, ctx: ActionContext): Promise<AppState> {
@@ -157,17 +178,26 @@ async function exportNow(state: AppState, ctx: ActionContext): Promise<AppState>
   }
   try {
     const outcomes = await exportPlan(ctx.port, plan, progress)
+    const failures = outcomes
+      .filter((outcome) => !outcome.ok)
+      .map((outcome) => ({
+        relativePath: outcome.relativePath,
+        message: outcome.error ?? '不明なエラー',
+      }))
     const expired = outcomes.find((outcome) => outcome.error?.startsWith('ExportRootExpired'))
     if (expired !== undefined) {
       ctx.clearExportRoot()
       ctx.notify('Export root has expired. Please choose the export root again.')
     } else if (outcomes.some((outcome) => outcome.error?.startsWith('ExportRootMissing'))) {
       ctx.notify('Choose an export root before exporting.')
+    } else if (failures.length > 0) {
+      ctx.notify(`書き出しに失敗しました: ${failures[0].message}`)
     }
     const last = {
       ok: outcomes.filter((outcome) => outcome.ok).length,
       failed: outcomes.filter((outcome) => !outcome.ok).length,
       files: outcomes.filter((outcome) => outcome.ok).map((outcome) => outcome.relativePath),
+      failures,
     }
     const next = expired === undefined ? state : withExportRoot(state, null)
     return withBusy(withLastExport(next, last), null)
@@ -183,6 +213,7 @@ async function exportNow(state: AppState, ctx: ActionContext): Promise<AppState>
       ok: 0,
       failed: Math.max(1, plan.items.length),
       files: [],
+      failures: [{ relativePath: '', message: errorMessage(error) }],
     }), null)
   }
 }
@@ -209,7 +240,7 @@ export async function applyAction(
       const fixes = fixesForValidation(state, true)
       if (fixes.length === 0) return unchanged(state)
       const result = await applyFixes(ctx.port, fixes, state.overrides, { allowDestructive: false })
-      return withOverrides(state, result.overrides)
+      return settleFixes(state, result, ctx)
     }
     case 'applyFix': return applySelectedFix(state, action, ctx)
     case 'chooseExportRoot': return chooseRoot(state, ctx)

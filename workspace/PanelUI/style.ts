@@ -10,8 +10,11 @@ html, body {
 #gta-root { display: block; height: 100%; }
 .panel { display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding: 10px; min-width: 260px; }
 .tabs { display: flex; flex: 0 0 auto; margin: -2px 0 12px; }
-.tab { flex: 1; text-align: center; border: 1px solid transparent; border-bottom-color: #555; border-radius: 4px 4px 0 0; padding: 7px 4px; color: #999; background: #333; cursor: pointer; }
-.tab[data-active="true"] { color: #fff; font-weight: 600; background: transparent; border-color: #555; border-bottom-color: transparent; }
+.tab { flex: 1; text-align: center; border-radius: 4px 4px 0 0; padding: 7px 4px 0; color: #999; background: transparent; cursor: pointer; }
+.tab[data-active="true"] { color: #fff; font-weight: 600; background: #303030; }
+.tab-label { padding-bottom: 6px; }
+.tab-indicator { height: 3px; background: transparent; }
+.tab[data-active="true"] .tab-indicator { background: #1473e6; }
 .tab-content { flex: 1 1 auto; overflow-y: auto; overflow-x: hidden; min-height: 0; }
 .section { margin: 8px 0; padding: 9px; background: #303030; border: 1px solid #424242; }
 .section-title { margin: 0 0 7px; color: #fff; font-size: 12px; font-weight: 600; }

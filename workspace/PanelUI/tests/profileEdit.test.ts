@@ -34,8 +34,13 @@ test('renders editable text, number, checkbox, and select fields safely', () => 
   assert.match(renderField({ field: 'size', label: 'Size', kind: 'number', value: '4' }), /type="number"/)
   const on = renderField({ field: 'enabled', label: 'Enabled', kind: 'checkbox', value: 'on' })
   const off = renderField({ field: 'enabled', label: 'Enabled', kind: 'checkbox', value: 'off' })
+  assert.match(on, /^<div class="field"><input type="checkbox" class="field-input" checked /)
+  assert.match(on, /<\/span><\/div>$/)
+  assert.doesNotMatch(on, /<label/)
   assert.match(on, /class="field-input" checked /)
   assert.doesNotMatch(off, / checked/)
+  assert.doesNotMatch(off, /<label/)
+  assert.match(renderField({ field: 'enabled', label: 'L<', kind: 'checkbox', value: 'on' }), /class="field-label">L&lt;<\/span>/)
 
   const select = renderField({
     field: 'mode', label: 'Mode', kind: 'select', value: 'b',
@@ -44,6 +49,9 @@ test('renders editable text, number, checkbox, and select fields safely', () => 
   assert.equal((select.match(/<option /g) ?? []).length, 2)
   assert.equal((select.match(/ selected/g) ?? []).length, 1)
   assert.match(select, /value="b" selected>B&lt;&amp;<\/option>/)
+  assert.match(text, /^<label class="field">/)
+  assert.match(renderField({ field: 'size', label: 'Size', kind: 'number', value: '4' }), /^<label class="field">/)
+  assert.match(select, /^<label class="field">/)
 })
 
 test('renders profile edit sections, errors, aliases, packing, and actions', () => {

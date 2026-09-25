@@ -13,8 +13,8 @@ ViewModel から Photoshop UXP パネル用の HTML 文字列と CSS を作る�
 - `style.ts`: 縦長のパネル用 CSS を提供する。`html, body` では背景色を指定せず Photoshop ホスト既定の背景を使い、文字色・フォントだけを定義する。ホストの高さに合わせた flex レイアウトを組み、タブバーを固定表示したまま `.tab-content` のみ縦スクロールさせる。タブは全て同じ高さのラベルと `.tab-indicator` を持ち、選択中だけコンテンツカードと同じ濃い背景(`#303030`)と青い下線(`#1473e6`)を表示する。`.tab`、`.btn`、`.issue-toggle` は自前描画の div 用スタイル、`select` は native control 用スタイルとして定義する。UXP では `.actions` の `gap` が効かないため、ボタン間隔は `.actions .btn` の margin で確保する。SETTINGS の Rules 見出しと行ラベルは白色で表示し、手動対応指示は Fix 操作と区別した淡色・マーカーなしリストで表示する。
 - `check.ts`: CHECK ViewModel の概要、Issue アコーディオン、手動対応指示、Fix 操作を描画する。手動対応指示と Fix 操作は Issue が展開されている場合だけ出力する。
 - `export.ts`: EXPORT ViewModel の出力項目、Packing、進捗、結果を描画する。
-- `settings.ts`: SETTINGS ViewModel の Profile 選択、プロファイル操作ボタン、ルール、設定概要を描画する。編集中は編集フォームだけを描画する。
-- `profileEdit.ts`: ProfileEditViewModel の各 FieldVM、出力、別名、packing チャンネル、エラーと保存・キャンセル操作を HTML に描画する。入力要素自身に空の editDraft アクションを付ける。
+- `settings.ts`: SETTINGS ViewModel の Profile 選択、プロファイル操作ボタン、ルール、設定概要を描画する。編集中は編集フォームだけを描画する。Rules のチェックボックス行は `<label>` ではなく `<div>` で出力する。UXP が `<label>` の中身にホストのテーマ色を当てて CSS の文字色が効かないためであり、文字クリックではトグルしない。
+- `profileEdit.ts`: ProfileEditViewModel の各 FieldVM、出力、別名、packing チャンネル、エラーと保存・キャンセル操作を HTML に描画する。入力要素自身に空の editDraft アクションを付ける。チェックボックス Field は `<label>` ではなく `<div>` で出力し、UXP のテーマ色による CSS 上書きを避ける。文字クリックではトグルしない。text / number / select Field は従来どおり `<label>` を使う。
 - `shell.ts`: 3タブのタブバーと選択中タブの本体を描画する。
 - `index.ts`: PanelUI の公開インターフェイスを再エクスポートする。
 - `tests/*.test.ts`: エスケープ、アクション、ボタン描画、設定・編集フォームの HTML、CSS の契約を検証する。

@@ -106,6 +106,9 @@ test('renders SETTINGS profiles, rules, selected and checked state', () => {
     packingSummaryLines: ['pack one', 'pack two'],
   }))
   assert.equal((html.match(/data-action=/g) ?? []).length, 13)
+  assert.doesNotMatch(html, /<label/)
+  assert.equal((html.match(/<div class="rule-row"><input type="checkbox"/g) ?? []).length, 8)
+  assert.doesNotMatch(html, /<div class="rule-row" data-action/)
   for (const id of ['one', 'two']) assert.match(html, new RegExp(actionText({ type: 'selectProfile', profileId: id })))
   assert.match(html, /value="two" selected/)
   for (const ruleId of ['resolution', 'powerOfTwo', 'documentFormat', 'assetNaming', 'layerNaming', 'requiredMaps', 'outputAlpha', 'documentAlphaChannels']) {

@@ -17,10 +17,10 @@ test('renders the CHECK empty state and enabled controls', () => {
   assert.equal((empty.match(/data-action=/g) ?? []).length, 0)
 
   const html = renderCheckTab(checkView({ validateEnabled: false, fixSafeEnabled: true }))
-  assert.match(html, new RegExp(actionText({ type: 'validate' })))
-  assert.match(html, /class="validate-button"[^>]*disabled/)
+  assert.doesNotMatch(html, new RegExp(actionText({ type: 'validate' })))
+  assert.match(html, /class="btn validate-button is-disabled" role="button" aria-disabled="true">Validate<\/div>/)
   assert.match(html, new RegExp(actionText({ type: 'fixSafe' })))
-  assert.doesNotMatch(html, /class="fix-safe-button"[^>]*disabled/)
+  assert.doesNotMatch(html, /class="btn fix-safe-button is-disabled"/)
 })
 
 test('renders CHECK rows, tones, escaped issues, details, and fixes', () => {
@@ -89,7 +89,9 @@ test('renders EXPORT destination, controls, rows, packing, progress, and history
   assert.match(html, new RegExp(actionText({ type: 'previewExport' })))
   assert.match(html, new RegExp(actionText({ type: 'runExport' })))
   for (const text of ['Exports', 'bc.png', '2 × 2', '新規', 'packed.png', 'tone-warn', 'two', 'three', 'AO', 'not found', 'rough', 'green', 'blue', 'alpha', '2 / 4', 'done line', 'second line']) assert.match(html, new RegExp(text))
-  assert.match(renderExportTab(exportView({ exportEnabled: false })), /class="export-button"[^>]*disabled/)
+  const disabledExport = renderExportTab(exportView({ exportEnabled: false }))
+  assert.match(disabledExport, /class="btn export-button is-disabled" role="button" aria-disabled="true">Export<\/div>/)
+  assert.doesNotMatch(disabledExport, new RegExp(actionText({ type: 'runExport' })))
 })
 
 test('renders SETTINGS profiles, rules, selected and checked state', () => {
@@ -103,18 +105,20 @@ test('renders SETTINGS profiles, rules, selected and checked state', () => {
     ],
     packingSummaryLines: ['pack one', 'pack two'],
   }))
-  assert.equal((html.match(/data-action=/g) ?? []).length, 15)
+  assert.equal((html.match(/data-action=/g) ?? []).length, 13)
   for (const id of ['one', 'two']) assert.match(html, new RegExp(actionText({ type: 'selectProfile', profileId: id })))
   assert.match(html, /value="two" selected/)
   for (const ruleId of ['resolution', 'powerOfTwo', 'documentFormat', 'assetNaming', 'layerNaming', 'requiredMaps', 'outputAlpha', 'documentAlphaChannels']) {
     assert.match(html, new RegExp(actionText({ type: 'toggleRule', ruleId: ruleId as never })))
   }
   assert.match(html, /type="checkbox" checked/)
-  for (const type of ['duplicateProfile', 'editProfile', 'deleteProfile', 'exportProfileJson', 'importProfileJson']) {
+  for (const type of ['duplicateProfile', 'exportProfileJson', 'importProfileJson']) {
     assert.match(html, new RegExp(actionText({ type } as never)))
   }
-  assert.match(html, new RegExp(`<button[^>]*${actionText({ type: 'editProfile' })}[^>]*disabled`))
-  assert.match(html, new RegExp(`<button[^>]*${actionText({ type: 'deleteProfile' })}[^>]*disabled`))
+  assert.match(html, /aria-disabled="true">編集<\/div>/)
+  assert.match(html, /aria-disabled="true">削除<\/div>/)
+  assert.doesNotMatch(html, new RegExp(actionText({ type: 'editProfile' })))
+  assert.doesNotMatch(html, new RegExp(actionText({ type: 'deleteProfile' })))
   assert.match(html, /pack one/)
   assert.match(html, /pack two/)
 })
@@ -142,6 +146,9 @@ test('renders user profile edit controls and edit-only settings body', () => {
 
 test('renders only the active panel body while keeping all tab actions', () => {
   const check = renderPanel(panelView({ activeTab: 'check' }))
+  for (const html of [check, renderCheckTab(checkView()), renderExportTab(exportView()), renderSettingsTab(settingsView())]) {
+    assert.doesNotMatch(html, /<button\b/)
+  }
   assert.match(check, /class="check-tab"/)
   assert.doesNotMatch(check, /class="export-tab"/)
   for (const tab of ['check', 'export', 'settings'] as const) assert.match(check, new RegExp(actionText({ type: 'selectTab', tab })))
@@ -159,17 +166,23 @@ test('provides embeddable CSS with all status tones', () => {
   assert.match(PANEL_CSS, /\.manual-fix\s*\{[^}]*color:\s*#aaa/s)
 })
 
-test('keeps SETTINGS rules readable and native controls consistently rounded', () => {
+test('keeps SETTINGS rules readable and styles custom controls consistently', () => {
   assert.match(PANEL_CSS, /\.section-title\s*\{[^}]*color:\s*#fff[^}]*font-size:\s*12px/s)
   assert.doesNotMatch(PANEL_CSS, /\.section-title\s*\{[^}]*color:\s*#ddd/s)
   assert.match(PANEL_CSS, /\.rule-row\s*\{[^}]*color:\s*#fff/s)
   assert.match(PANEL_CSS, /\.rule-row\s+span\s*\{[^}]*color:\s*#fff/s)
 
-  assert.match(PANEL_CSS, /button, select\s*\{[^}]*border-radius:\s*4px[^}]*appearance:\s*none[^}]*-webkit-appearance:\s*none/s)
-  assert.match(PANEL_CSS, /\.tab\s*\{[^}]*border-radius:\s*4px 4px 0 0[^}]*appearance:\s*none[^}]*-webkit-appearance:\s*none/s)
+  assert.match(PANEL_CSS, /select\s*\{[^}]*border-radius:\s*4px[^}]*appearance:\s*none[^}]*-webkit-appearance:\s*none/s)
+  assert.match(PANEL_CSS, /\.tab\s*\{[^}]*text-align:\s*center[^}]*border-radius:\s*4px 4px 0 0/s)
+  assert.match(PANEL_CSS, /\.btn\s*\{[^}]*background:\s*#444[^}]*border:\s*1px solid #666[^}]*cursor:\s*pointer/s)
+  assert.match(PANEL_CSS, /\.btn\.is-disabled\s*\{[^}]*color:\s*#777[^}]*background:\s*#333[^}]*border-color:\s*#444[^}]*cursor:\s*default/s)
+  assert.match(PANEL_CSS, /\.issue-toggle\s*\{[^}]*display:\s*flex[^}]*gap:\s*7px[^}]*align-items:\s*baseline[^}]*cursor:\s*pointer/s)
 
   assert.match(PANEL_CSS, /\.meta, \.muted, \.note\s*\{[^}]*color:\s*#aaa/s)
-  assert.match(PANEL_CSS, /button:disabled\s*\{[^}]*color:\s*#777/s)
+  assert.doesNotMatch(PANEL_CSS, /button:focus/)
+  assert.doesNotMatch(PANEL_CSS, /button:disabled/)
+  assert.doesNotMatch(PANEL_CSS, /button,\s*select/)
+  assert.doesNotMatch(PANEL_CSS, /box-shadow/)
 })
 
 test('provides a fixed panel layout with a scrollable tab body', () => {
@@ -186,7 +199,7 @@ test('provides a fixed panel layout with a scrollable tab body', () => {
   assert.match(PANEL_CSS, /\.tab-content\s*\{[^}]*min-height:\s*0/s)
 })
 
-test('applies panel base text styles without overriding the host background and rounds focus rings', () => {
+test('applies panel base text styles without overriding the host background', () => {
   assert.doesNotMatch(PANEL_CSS, /:host\s*\{/)
 
   const pageStyles = /html, body\s*\{([^}]*)\}/s.exec(PANEL_CSS)?.[1] ?? ''
@@ -200,9 +213,7 @@ test('applies panel base text styles without overriding the host background and 
   assert.doesNotMatch(pageStyles, /background(?:-color)?\s*:/)
   assert.match(PANEL_CSS, /\.section\s*\{[^}]*background:\s*#303030/s)
 
-  const focusStyles = /button:focus, select:focus\s*\{([^}]*)\}/s.exec(PANEL_CSS)?.[1] ?? ''
-  assert.match(focusStyles, /outline:\s*none/)
-  assert.match(focusStyles, /box-shadow:\s*0 0 0 2px #7db9e8/)
+  assert.doesNotMatch(PANEL_CSS, /button:focus, select:focus/)
 })
 
 test('sizes #gta-root so the html/body height chain reaches .panel', () => {

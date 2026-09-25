@@ -1,5 +1,6 @@
 import { serializeAction, type PanelAction } from './actions.ts'
 import { escapeAttr, escapeHtml } from './escape.ts'
+import { renderButton } from './button.ts'
 import type {
   FieldVM,
   PackingEditVM,
@@ -47,8 +48,8 @@ function renderOutputs(vm: ProfileEditViewModel): string {
 
 function renderAliases(vm: ProfileEditViewModel): string {
   const aliases = vm.aliases.map((alias) => {
-    const remove = actionAttr({ type: 'editDraft', field: alias.removeField, value: '' })
-    return `<div class="edit-alias"><span class="edit-alias-key">${escapeHtml(alias.key)}</span>${renderField(alias.mapField)}<button ${remove}>削除</button></div>`
+    const remove = { type: 'editDraft' as const, field: alias.removeField, value: '' }
+    return `<div class="edit-alias"><span class="edit-alias-key">${escapeHtml(alias.key)}</span>${renderField(alias.mapField)}${renderButton('btn', remove, '削除')}</div>`
   }).join('')
   return section('マップ別名', `${aliases}${renderField(vm.addAliasField)}`)
 }
@@ -67,6 +68,6 @@ function renderPacking(vm: ProfileEditViewModel): string {
 export function renderProfileEditForm(vm: ProfileEditViewModel): string {
   const errors = vm.errors.length === 0 ? ''
     : `<ul class="edit-errors">${vm.errors.map((error) => `<li class="edit-error">${escapeHtml(error)}</li>`).join('')}</ul>`
-  const actions = `<div class="actions edit-actions"><button ${actionAttr({ type: 'saveDraft' })}>保存</button><button ${actionAttr({ type: 'cancelDraft' })}>キャンセル</button></div>`
+  const actions = `<div class="actions edit-actions">${renderButton('btn', { type: 'saveDraft' }, '保存')}${renderButton('btn', { type: 'cancelDraft' }, 'キャンセル')}</div>`
   return `<h2 class="edit-title">${escapeHtml(vm.title)}</h2>${errors}${section('基本', renderFields(vm.general))}${section('マップ', renderFields(vm.maps))}${section('ルール', renderFields(vm.rules))}${renderOutputs(vm)}${renderAliases(vm)}${renderPacking(vm)}${actions}`
 }

@@ -9,14 +9,15 @@ ViewModel から Photoshop UXP パネル用の HTML 文字列と CSS を作る�
 
 - `escape.ts`: HTML テキスト・属性値をエスケープする。
 - `actions.ts`: `data-action` に格納する PanelAction の JSON 直列化と安全な復元を行う。プロファイル複製・編集・削除・JSON 入出力、下書き編集、保存・キャンセルも扱う。
-- `style.ts`: 縦長のパネル用 CSS を提供する。`html, body` では背景色を指定せず Photoshop ホスト既定の背景を使い、文字色・フォントだけを定義する。ホストの高さに合わせた flex レイアウトを組み、タブバーを固定表示したまま `.tab-content` のみ縦スクロールさせる。ボタンとセレクトのフォーカス枠は角丸に合う `box-shadow` で表示する。SETTINGS の Rules 見出しと行ラベルは白色で表示し、ボタンとタブはネイティブ描画と重ならない角丸・外観で表示する。手動対応指示は Fix ボタンと区別した淡色・マーカーなしリストで表示する。
+- `button.ts`: UXP のネイティブ描画を避ける `div[role="button"]` の共通 HTML を生成する。無効ボタンは `data-action` を出さず、`is-disabled` と `aria-disabled` で状態を表す。
+- `style.ts`: 縦長のパネル用 CSS を提供する。`html, body` では背景色を指定せず Photoshop ホスト既定の背景を使い、文字色・フォントだけを定義する。ホストの高さに合わせた flex レイアウトを組み、タブバーを固定表示したまま `.tab-content` のみ縦スクロールさせる。`.tab`、`.btn`、`.issue-toggle` は自前描画の div 用スタイル、`select` は native control 用スタイルとして定義する。SETTINGS の Rules 見出しと行ラベルは白色で表示し、手動対応指示は Fix 操作と区別した淡色・マーカーなしリストで表示する。
 - `check.ts`: CHECK ViewModel の概要、Issue アコーディオン、手動対応指示、Fix 操作を描画する。手動対応指示と Fix 操作は Issue が展開されている場合だけ出力する。
 - `export.ts`: EXPORT ViewModel の出力項目、Packing、進捗、結果を描画する。
 - `settings.ts`: SETTINGS ViewModel の Profile 選択、プロファイル操作ボタン、ルール、設定概要を描画する。編集中は編集フォームだけを描画する。
 - `profileEdit.ts`: ProfileEditViewModel の各 FieldVM、出力、別名、packing チャンネル、エラーと保存・キャンセル操作を HTML に描画する。入力要素自身に空の editDraft アクションを付ける。
 - `shell.ts`: 3タブのタブバーと選択中タブの本体を描画する。
 - `index.ts`: PanelUI の公開インターフェイスを再エクスポートする。
-- `tests/*.test.ts`: エスケープ、アクション、設定・編集フォームの HTML、CSS の契約を検証する。
+- `tests/*.test.ts`: エスケープ、アクション、ボタン描画、設定・編集フォームの HTML、CSS の契約を検証する。
 
 ## 公開インターフェイス
 
@@ -27,9 +28,12 @@ ViewModel から Photoshop UXP パネル用の HTML 文字列と CSS を作る�
 ## イベント委譲 (010 向け)
 
 各操作要素の `data-action` 属性には `serializeAction` の JSON を属性値として埋め込んでいる。
+ボタンとタブは UXP の `<button>` を使わず自前描画の `div[role="button"]` として出力する。
+UXP が `<button>` の CSS を無視して標準部品を描画するためである。無効ボタンは
+`data-action` を出力しないことでクリック委譲の対象外にする。
 010 はパネルのクリックまたは変更イベントを親要素で受け、対象要素の `data-action` を読み、
 HTML 属性のエンティティをブラウザ／UXP に復元させた文字列を `parseAction` に渡して状態更新へ
-ディスパッチする。タブ切替は3つのボタン、Issue 開閉と Fix は各要素、ルール切替は checkbox、
+ディスパッチする。タブ切替は3つの role-button div、Issue 開閉と Fix は各要素、ルール切替は checkbox、
 Profile 切替は option の `data-action` を対象にする。編集フォームでは入力要素自身に
 `editDraft` を付け、入力値の読み取り・差し替えは PluginShell 側に委譲する。
 
@@ -50,8 +54,8 @@ ViewModel/types.ts の3タブ ViewModel と Profile/types.ts の RuleId を読�
 土台(確定した高さのボックス)自体が生まれない。そのため `style.ts` は `#gta-root { height: 100%; }`
 も併せて指定する。`index.html`/`main.ts` の構造は変更せず、既存の要素 id をセレクタに使うのみ。
 
-## CSS 適用とフォーカス表示
+## CSS 適用
 
 パネル CSS は Shadow DOM の外へ注入されるため、`:host` ではなく `html, body` に文字色と
-フォントを定義する。背景は指定せず、Photoshop パネルのホスト既定色を使う。`button:focus, select:focus` は矩形の `outline` を消し、ボタンとタブの
-角丸に沿う青色の `box-shadow` (`#7db9e8`) を表示する。
+フォントを定義する。背景は指定せず、Photoshop パネルのホスト既定色を使う。ボタンとタブは
+`.btn`、`.tab`、`.issue-toggle` の CSS で外観を制御し、`select` のみ native control として装飾する。

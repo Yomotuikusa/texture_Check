@@ -11,7 +11,7 @@ html, body {
 .panel { display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding: 10px; min-width: 260px; }
 .tabs { display: flex; flex: 0 0 auto; gap: 4px; margin: -2px 0 10px; }
 .tab-content { flex: 1 1 auto; overflow-y: auto; overflow-x: hidden; min-height: 0; }
-.tab { flex: 1; border: 0; border-radius: 4px 4px 0 0; appearance: none; -webkit-appearance: none; padding: 7px 4px; color: #aaa; background: #333; cursor: pointer; }
+.tab { flex: 1; text-align: center; border-radius: 4px 4px 0 0; padding: 7px 4px; color: #aaa; background: #333; cursor: pointer; }
 .tab[data-active="true"] { color: #fff; background: #4a4a4a; }
 .section { margin: 8px 0; padding: 9px; background: #303030; border: 1px solid #424242; }
 .section-title { margin: 0 0 7px; color: #fff; font-size: 12px; font-weight: 600; }
@@ -26,9 +26,10 @@ html, body {
 .manual-fixes { margin: 4px 0 0 21px; padding: 0; color: #aaa; list-style: none; }
 .manual-fix { margin: 2px 0; color: #aaa; }
 .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
-button, select { box-sizing: border-box; color: #eee; background: #444; border: 1px solid #666; border-radius: 4px; appearance: none; -webkit-appearance: none; padding: 5px 7px; }
-button:focus, select:focus { outline: none; box-shadow: 0 0 0 2px #7db9e8; }
-button:disabled { color: #777; background: #333; border-color: #444; }
+select { box-sizing: border-box; color: #eee; background: #444; border: 1px solid #666; border-radius: 4px; appearance: none; -webkit-appearance: none; padding: 5px 7px; }
+.btn { box-sizing: border-box; color: #eee; background: #444; border: 1px solid #666; border-radius: 4px; padding: 5px 7px; cursor: pointer; }
+.btn.is-disabled { color: #777; background: #333; border-color: #444; cursor: default; }
+.issue-toggle { display: flex; gap: 7px; align-items: baseline; cursor: pointer; }
 select { width: 100%; }
 .progress { padding: 7px; background: #3c3c3c; }
 .excluded { color: #e0aa78; }

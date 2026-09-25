@@ -14,7 +14,7 @@ export interface PanelViewModel {
 
 function tabButton(tab: TabId, label: string, activeTab: TabId): string {
   const active = tab === activeTab ? ' data-active="true"' : ''
-  return renderButton('tab', { type: 'selectTab', tab }, escapeHtml(label), {
+  return renderButton('tab', { type: 'selectTab', tab }, `<div class="tab-label">${escapeHtml(label)}</div><div class="tab-indicator"></div>`, {
     extraAttrs: ` data-tab="${escapeAttr(tab)}"${active}`,
   })
 }

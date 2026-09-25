@@ -157,6 +157,19 @@ test('renders only the active panel body while keeping all tab actions', () => {
   assert.match(renderPanel(panelView({ activeTab: 'settings' })), /class="settings-tab"/)
 })
 
+test('renders every tab with a label and indicator while marking only the active tab', () => {
+  const labels = { check: 'CHECK', export: 'EXPORT', settings: 'SETTINGS' } as const
+  const html = renderPanel(panelView({ activeTab: 'check' }))
+
+  for (const [tab, label] of Object.entries(labels)) {
+    assert.match(html, new RegExp(`<div class="tab"[^>]*data-tab="${tab}"[^>]*><div class="tab-label">${label}</div><div class="tab-indicator"></div></div>`))
+  }
+  assert.equal((html.match(/data-active="true"/g) ?? []).length, 1)
+  assert.match(html, /data-tab="check"[^>]*data-active="true"/)
+  assert.doesNotMatch(html, /data-tab="export"[^>]*data-active="true"/)
+  assert.doesNotMatch(html, /data-tab="settings"[^>]*data-active="true"/)
+})
+
 test('provides embeddable CSS with all status tones', () => {
   assert.equal(typeof PANEL_CSS, 'string')
   assert.ok(PANEL_CSS.length > 0)

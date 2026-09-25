@@ -23,10 +23,26 @@ test('keeps enabled and disabled output distinct', () => {
 })
 
 test('PANEL_CSS defines custom button styles and no native button rules', () => {
-  assert.match(PANEL_CSS, /\.tab\s*\{[^}]*text-align:\s*center[^}]*border-radius:\s*4px 4px 0 0[^}]*padding:\s*7px 4px[^}]*color:\s*#aaa[^}]*background:\s*#333[^}]*cursor:\s*pointer/s)
+  assert.match(PANEL_CSS, /\.tab\s*\{[^}]*flex:\s*1[^}]*text-align:\s*center[^}]*border:\s*1px solid transparent[^}]*border-bottom-color:\s*#555[^}]*border-radius:\s*4px 4px 0 0[^}]*padding:\s*7px 4px[^}]*color:\s*#999[^}]*background:\s*#333[^}]*cursor:\s*pointer/s)
   assert.match(PANEL_CSS, /select\s*\{[^}]*box-sizing:\s*border-box[^}]*color:\s*#eee[^}]*background:\s*#444[^}]*border:\s*1px solid #666[^}]*border-radius:\s*4px[^}]*appearance:\s*none[^}]*-webkit-appearance:\s*none[^}]*padding:\s*5px 7px/s)
-  assert.match(PANEL_CSS, /\.btn\s*\{[^}]*box-sizing:\s*border-box[^}]*color:\s*#eee[^}]*background:\s*#444[^}]*border:\s*1px solid #666[^}]*border-radius:\s*4px[^}]*padding:\s*5px 7px[^}]*cursor:\s*pointer/s)
+  assert.match(PANEL_CSS, /\.btn\s*\{[^}]*box-sizing:\s*border-box[^}]*color:\s*#eee[^}]*background:\s*#444[^}]*border:\s*1px solid #666[^}]*border-radius:\s*4px[^}]*padding:\s*6px 12px[^}]*cursor:\s*pointer/s)
   assert.match(PANEL_CSS, /\.btn\.is-disabled\s*\{[^}]*color:\s*#777[^}]*background:\s*#333[^}]*border-color:\s*#444[^}]*cursor:\s*default/s)
   assert.match(PANEL_CSS, /\.issue-toggle\s*\{[^}]*display:\s*flex[^}]*gap:\s*7px[^}]*align-items:\s*baseline[^}]*cursor:\s*pointer/s)
   assert.doesNotMatch(PANEL_CSS, /button:focus|button:disabled|button,\s*select|box-shadow/)
+})
+
+test('PANEL_CSS defines folder tabs and margin-based action spacing', () => {
+  const tabs = /\.tabs\s*\{[^}]*\}/s.exec(PANEL_CSS)?.[0] ?? ''
+  const actions = /\.actions\s*\{[^}]*\}/s.exec(PANEL_CSS)?.[0] ?? ''
+  assert.match(tabs, /display:\s*flex/)
+  assert.match(tabs, /flex:\s*0 0 auto/)
+  assert.match(tabs, /margin:\s*-2px 0 12px/)
+  assert.doesNotMatch(tabs, /gap\s*:/)
+
+  assert.match(PANEL_CSS, /\.tab\[data-active="true"\]\s*\{[^}]*color:\s*#fff[^}]*font-weight:\s*600[^}]*background:\s*transparent[^}]*border-color:\s*#555[^}]*border-bottom-color:\s*transparent/s)
+  assert.match(actions, /display:\s*flex/)
+  assert.match(actions, /flex-wrap:\s*wrap/)
+  assert.match(actions, /margin-top:\s*10px/)
+  assert.doesNotMatch(actions, /gap\s*:/)
+  assert.match(PANEL_CSS, /\.actions \.btn\s*\{\s*margin:\s*0 8px 8px 0;\s*\}/s)
 })

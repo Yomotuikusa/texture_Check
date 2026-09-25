@@ -23,7 +23,7 @@ export function renderField(field: FieldVM): string {
   const action = editAction(field.field)
   if (field.kind === 'checkbox') {
     const checked = field.value === 'on' ? ' checked' : ''
-    return `<label class="field"><input type="checkbox" class="field-input"${checked} ${action}><span class="field-label">${escapeHtml(field.label)}</span></label>`
+    return `<div class="field"><input type="checkbox" class="field-input"${checked} ${action}><span class="field-label">${escapeHtml(field.label)}</span></div>`
   }
   if (field.kind === 'select') {
     const options = (field.options ?? []).map((option) => {

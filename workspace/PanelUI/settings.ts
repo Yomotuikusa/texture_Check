@@ -21,7 +21,7 @@ export function renderSettingsTab(vm: SettingsViewModel): string {
   }).join('')
   const rules = vm.ruleToggles.map((rule) => {
     const checked = rule.enabled ? ' checked' : ''
-    return `<label class="rule-row"><input type="checkbox"${checked} ${actionAttr({ type: 'toggleRule', ruleId: rule.ruleId })}><span>${escapeHtml(rule.label)}</span></label>`
+    return `<div class="rule-row"><input type="checkbox"${checked} ${actionAttr({ type: 'toggleRule', ruleId: rule.ruleId })}><span>${escapeHtml(rule.label)}</span></div>`
   }).join('')
   const packingLines = vm.packingSummaryLines.map((line) => `<p class="meta">${escapeHtml(line)}</p>`).join('')
   const profileActions = `<div class="actions profile-actions">${profileButton('複製して編集', { type: 'duplicateProfile' })}${profileButton('編集', { type: 'editProfile' }, !vm.currentIsUser)}${profileButton('削除', { type: 'deleteProfile' }, !vm.currentIsUser)}${profileButton('JSON書き出し', { type: 'exportProfileJson' })}${profileButton('JSON読み込み', { type: 'importProfileJson' })}</div>`

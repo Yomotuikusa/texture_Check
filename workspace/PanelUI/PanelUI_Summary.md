@@ -22,7 +22,7 @@ ViewModel から Photoshop UXP パネル用の HTML 文字列と CSS を作る�
 ## 公開インターフェイス
 
 `index.ts` から `escapeHtml`、`escapeAttr`、`PanelAction`、`serializeAction`、`parseAction`、
-`PANEL_CSS`、`renderButton`、各タブの render 関数、`renderField`、`renderProfileEditForm`、`PanelViewModel`、
+`PANEL_CSS`、各タブの render 関数、`renderField`、`renderProfileEditForm`、`PanelViewModel`、
 `renderPanel` を公開する。
 
 ## イベント委譲 (010 向け)
